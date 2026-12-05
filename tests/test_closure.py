@@ -61,3 +61,72 @@ def test_exact_exchanger_profiles(ch,cc,config):
     assert np.allclose(p["hot_K"],ref.y[0],rtol=1e-9)
     assert np.allclose(p["cold_K"],ref.y[1],rtol=1e-9)
     assert all(r["passed"] for r in a["residuals"])
+
+# Individual published numerical facts, not reproduced tables.
+# Yan (2022), Introduction to Engineering Thermodynamics, A2/C2/D2:
+# NIST SRD69-derived specific volumes. Only v is compared to avoid
+# enthalpy/entropy reference mismatches. NBS TN129 (1962), printed p.31,
+# 1 atm isobar, 300 K: 878.540 cm³/g -> 0.878540 m³/kg.
+@pytest.mark.parametrize("fluid,T,p,v,rtol",[
+    ("Water",423.15,100000.,1.93665,2e-4),
+    ("CO2",293.15,400000.,.13551,2e-4),
+    ("R134a",293.15,100000.,.233731,2e-4),
+    ("Nitrogen",300.,101325.,.878540,2e-3),
+])
+def test_published_heos_volume(fluid,T,p,v,rtol):
+    actual=state(FluidSpec(fluid,"HEOS",reference_id="provider-default"),T=T,p=p)
+    assert actual["v"]==pytest.approx(v,rel=rtol)
+
+def test_direct_provider_cycles():
+    from CoolProp.CoolProp import PropsSI
+    from aetherthermo.cycles import rankine,refrigeration
+    r=rankine();s=r["states"];f="IF97::Water"
+    # Independent provider calls, including the backward-correlation model
+    # discrepancy (not the same bracketed flash implementation).
+    h1=PropsSI("H","P",1e4,"Q",0,f);s1=PropsSI("S","P",1e4,"Q",0,f)
+    h2=h1+(PropsSI("H","P",3e6,"S",s1,f)-h1)/.85
+    h3=PropsSI("H","P",3e6,"T",700,f);s3=PropsSI("S","P",3e6,"T",700,f)
+    h4=h3-.85*(h3-PropsSI("H","P",1e4,"S",s3,f))
+    assert [a["h"] for a in s]==pytest.approx([h1,h2,h3,h4],rel=2e-3)
+    assert r["efficiency"]==pytest.approx((h3-h4-h2+h1)/(h3-h2),rel=2e-3)
+    c=refrigeration();f="HEOS::R134a";pe=PropsSI("P","T",263.15,"Q",1,f);pc=PropsSI("P","T",313.15,"Q",0,f)
+    h1=PropsSI("H","P",pe,"Q",1,f);s1=PropsSI("S","P",pe,"Q",1,f)
+    h2=h1+(PropsSI("H","P",pc,"S",s1,f)-h1)/.8;h3=PropsSI("H","P",pc,"Q",0,f)
+    assert c["COP"]==pytest.approx((h1-h3)/(h2-h1),rel=1e-6)
+    assert refrigeration(eta_c=.9)["COP"]>c["COP"]
+    assert rankine(eta_t=.9)["efficiency"]>r["efficiency"]
+
+def test_component_approximation_and_noop():
+    f=FluidSpec("Water","IF97",reference_id="provider-default")
+    a=state(f,T=300.,p=1e5)
+    b=component(f,a,2e6,"pump",eta=.8,pump_model="incompressible")
+    assert -b["work"]==pytest.approx(a["v"]*(2e6-1e5)/.8,rel=1e-8)
+    assert b["approximation_delta_h"] is not None
+    c=component(FluidSpec(),state(FluidSpec(),T=300.,p=1e5),1e5,"heater",T_out=300.)
+    assert c["heat"]==0 and c["balance"]["energy"]["passed"]
+
+def test_missing_coolprop_no_fallback(monkeypatch):
+    import builtins
+    old=builtins.__import__
+    def deny(name,*args,**kwargs):
+        if name.startswith("CoolProp"):raise ImportError("injected missing backend")
+        return old(name,*args,**kwargs)
+    monkeypatch.setattr(builtins,"__import__",deny)
+    result=run_experiment(template("water-if97"))
+    assert result["status"]=="UNSUPPORTED_MODEL" and not result["qualified"]
+    assert run_experiment(template("ideal-state"))["qualified"]
+
+def test_partial_cli_exit_and_display_reopen(tmp_path):
+    import subprocess,sys,json
+    from aetherthermo.storage import save_project,load_project
+    from aetherthermo.sdk import Experiment
+    data=template("water-saturation").to_dict()
+    data["parameters"]["values"]=[0.,.5,1.1,1.]
+    data["display"]={"pressure":"bar","temperature":"degC"}
+    exp=Experiment.from_dict(data);root=tmp_path/"space here";save_project(root,exp)
+    assert load_project(root).to_dict()==exp.to_dict()
+    cmd=[sys.executable,"-m","aetherthermo.cli","run",str(root),"--json"]
+    a=subprocess.run(cmd,capture_output=True,text=True)
+    b=subprocess.run(cmd+["--allow-partial"],capture_output=True,text=True)
+    assert a.returncode==2 and b.returncode==0
+    assert [r["valid"] for r in json.loads(b.stdout)["values"]["rows"]]==[True,True,False,True]

@@ -101,7 +101,7 @@ python -m pip install '.[studio,test]'
 python -m pytest -q
 ```
 
-The [master handoff](docs/Master-Implementation-Handoff.md) preserves A–L. [Evidence ledger](docs/evidence-ledger.json) · [Failure and repair log](docs/failures.md) · [Third-party notices](THIRD_PARTY_NOTICES.md). G–L remain future expansion, not advertised functionality. No unmeasured speedup or unsupported readiness claims.
+The [master handoff](docs/Master-Implementation-Handoff.md) preserves A–L. [Evidence ledger](docs/evidence-ledger.json) · [Failure and repair log](docs/failures.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Scientific references](docs/reference-sources.md). G–L remain future expansion, not advertised functionality. No unmeasured speedup or unsupported readiness claims.
 
 ## License
 

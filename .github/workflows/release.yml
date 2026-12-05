@@ -59,6 +59,7 @@ jobs:
         name: OS network namespace isolated installed runtime
         run: sudo unshare --net -- $(which python) -m pytest -q tests/test_offline_runtime.py
       - run: python benchmarks/run.py > benchmark.json
+      - run: python tools/gallery.py
       - run: aetherthermo doctor --json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -71,3 +72,4 @@ jobs:
             wheelhouse/requirements.lock
             wheelhouse/manifest.json
             screenshots/*.png
+            docs/graphics/gallery.svg
