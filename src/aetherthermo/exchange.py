@@ -148,6 +148,7 @@ def verify_result(root):
         if p.stat().st_size>MAX_BYTES or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:raise DomainError("artifact hash mismatch")
     result=validate("result",read_json(contained(root,"result.json")))
     if digest(result["input"])!=m["input_sha256"] or result["input_sha256"]!=m["input_sha256"] or result["model_id"]!=m["model_id"]:raise DomainError("input identity mismatch")
+    if digest({"input":result["input"],"policy":result["numerics"],"versions":result["backend_versions"]})!=result["fingerprint"]:raise DomainError("run fingerprint mismatch")
     if "arrays.npz" in names:
         found=decode_arrays(contained(root,"arrays.npz"));expected=arrays_from_result(result)
         if set(found)!=set(expected):raise DomainError("array inventory differs")

@@ -75,3 +75,25 @@ def test_video_cancel_never_publishes_manifest(tmp_path):
     with pytest.raises(DomainError) as err:video(r,SceneSpec(width=640,height=360),p,cancel=lambda:True)
     assert err.value.code=="CANCELLED"
     assert not p.exists() and not p.with_suffix(".manifest.json").exists()
+
+def _hold_worker(path,cancel):
+    from pathlib import Path
+    import time
+    Path(path).write_text("staged",encoding="utf-8")
+    while not cancel.is_set():time.sleep(.02)
+
+def test_worker_cancel_and_capacity(tmp_path):
+    import pytest
+    from aetherthermo.studio import JobManager
+    from aetherthermo.contracts import DomainError
+    manager=JobManager(tmp_path/"pending",limit=1,timeout=20)
+    final=tmp_path/"result.json"
+    try:
+        job=manager.start(_hold_worker,lambda stage:(str(stage),),final,"run")
+        with pytest.raises(DomainError) as err:manager.start(_hold_worker,lambda stage:(str(stage),),tmp_path/"other.json","run")
+        assert err.value.code=="RESOURCE_LIMIT"
+        assert manager.cancel(job)["state"]=="cancelled"
+        assert not manager.jobs[job]["process"].is_alive()
+        assert not final.exists()
+        assert manager.cancel(job)["state"]=="cancelled"
+    finally:manager.shutdown()

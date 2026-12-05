@@ -798,6 +798,31 @@
                     "type": "null"
                   }
                 ]
+              },
+              "reservoirs": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "hot_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "cold_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "hot_K",
+                      "cold_K"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               }
             },
             "required": [],
@@ -894,6 +919,38 @@
                     "type": "null"
                   }
                 ]
+              },
+              "reservoirs": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "hot_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "cold_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "hot_K",
+                      "cold_K"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "mass_flow": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0
               }
             },
             "required": [],
@@ -932,6 +989,38 @@
               },
               "eta_t": {
                 "type": "number"
+              },
+              "reservoirs": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "hot_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "cold_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "hot_K",
+                      "cold_K"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "mass_flow": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0
               }
             },
             "required": [],
@@ -964,6 +1053,38 @@
               },
               "eta_c": {
                 "type": "number"
+              },
+              "reservoirs": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "hot_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "cold_K": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": [
+                      "hot_K",
+                      "cold_K"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "mass_flow": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "exclusiveMinimum": 0
               }
             },
             "required": [],

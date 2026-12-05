@@ -130,3 +130,20 @@ def test_partial_cli_exit_and_display_reopen(tmp_path):
     b=subprocess.run(cmd+["--allow-partial"],capture_output=True,text=True)
     assert a.returncode==2 and b.returncode==0
     assert [r["valid"] for r in json.loads(b.stdout)["values"]["rows"]]==[True,True,False,True]
+
+def test_cycle_explicit_reservoir_and_rate_contracts():
+    from aetherthermo.cycles import otto,brayton,refrigeration
+    a=otto(reservoirs={"hot_K":1500.,"cold_K":290.})
+    assert a["reservoir_check"]["entropy_generation_J_kg_K"]>=0
+    assert a["rates"] is None
+    with pytest.raises(DomainError):otto(reservoirs={"hot_K":400.,"cold_K":300.})
+    b=brayton(mass_flow=2.)
+    assert b["rates"]["net_work_W"]==2*b["net_work"]
+    c=refrigeration(mass_flow=.5,reservoirs={"hot_K":320.,"cold_K":250.})
+    assert c["COP"]<=c["reservoir_check"]["limit"]
+    assert c["rates"]["heat_in_W"]==.5*c["heat_in"]
+
+def test_public_scene_does_not_import_renderer():
+    import subprocess,sys
+    cmd="from aetherthermo import SceneSpec; import sys; assert SceneSpec().width==1600; assert 'matplotlib' not in sys.modules"
+    subprocess.run([sys.executable,"-c",cmd],check=True)

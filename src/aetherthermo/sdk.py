@@ -79,11 +79,11 @@ def component_query(pair,p_out,kind,eta=1.,T_out=None,fluid=None,Q_out=None,h_ou
     f=fluid_spec(fluid)
     return component(f,state(f,**pair),p_out,kind,eta,T_out,Q_out=Q_out,h_out=h_out,mass_flow=mass_flow,boundary_T=boundary_T,pump_model=pump_model)
 
-def otto_query(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=None):
-    return otto(T1,p1,compression_ratio,T3,fluid_spec(fluid))
+def otto_query(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=None,reservoirs=None):
+    return otto(T1,p1,compression_ratio,T3,fluid_spec(fluid),reservoirs)
 
-def brayton_query(T1=300.,p1=100000.,pressure_ratio=6.,T3=1200.,eta_c=1.,eta_t=1.,fluid=None):
-    return brayton(T1,p1,pressure_ratio,T3,eta_c,eta_t,fluid_spec(fluid))
+def brayton_query(T1=300.,p1=100000.,pressure_ratio=6.,T3=1200.,eta_c=1.,eta_t=1.,fluid=None,mass_flow=None,reservoirs=None):
+    return brayton(T1,p1,pressure_ratio,T3,eta_c,eta_t,fluid_spec(fluid),mass_flow,reservoirs)
 
 REGISTRY={
     "state":state_query,"sweep":sweep_query,"saturation":dome_query,"closed_process":process_query,

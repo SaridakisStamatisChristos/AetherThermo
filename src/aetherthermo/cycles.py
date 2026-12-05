@@ -4,7 +4,7 @@ import math
 from .properties import state
 from .processes import component
 
-def report(kind, states, legs, refrigerator=False):
+def report(kind, states, legs, refrigerator=False, *, mass_flow=None, reservoirs=None):
     if len(states)!=len(legs): raise DomainError("cycle topology mismatch","NOT_QUALIFIED")
     checks=[]
     for i,l in enumerate(legs):
@@ -29,8 +29,24 @@ def report(kind, states, legs, refrigerator=False):
         raise DomainError("cycle violates energy or direction constraints","NOT_QUALIFIED")
     metric=qi/(-w) if refrigerator else w/qi
     if not refrigerator and not 0<metric<1: raise DomainError("invalid engine efficiency","NOT_QUALIFIED")
+    rates=None
+    if mass_flow is not None:
+        if kind=="otto":raise DomainError("closed Otto cycle does not have a steady mass-flow rate")
+        m=number(mass_flow,"mass flow kg/s",positive=True)
+        rates={"mass_flow_kg_s":m,"heat_in_W":m*qi,"heat_out_W":m*qo,"net_work_W":m*w}
+    bound=None
+    if reservoirs is not None:
+        if not isinstance(reservoirs,dict) or set(reservoirs)!={"hot_K","cold_K"}:raise DomainError("two explicit reservoir temperatures required")
+        hot=number(reservoirs["hot_K"],"hot reservoir K",positive=True)
+        cold=number(reservoirs["cold_K"],"cold reservoir K",positive=True)
+        if hot<=cold:raise DomainError("reservoir temperatures not ordered")
+        limit=cold/(hot-cold) if refrigerator else 1-cold/hot
+        sg=qo/hot-qi/cold if refrigerator else qo/cold-qi/hot
+        tol=NumericalPolicy(1e-6).atol+1e-6*(abs(qo/(hot if refrigerator else cold))+abs(qi/(cold if refrigerator else hot)))
+        if sg < -tol or metric>limit+1e-6*max(1.,limit):raise DomainError("explicit two-reservoir second-law bound violated","NOT_QUALIFIED")
+        bound={"hot_K":hot,"cold_K":cold,"limit":limit,"entropy_generation_J_kg_K":sg,"scope":"aggregate two-reservoir consistency; not local heat-transfer feasibility"}
     return dict(kind=kind,states=states,legs=legs,heat_in=qi,heat_out=qo,net_work=w,
-                efficiency=None if refrigerator else metric,COP=metric if refrigerator else None,residuals=[check,*checks],basis="J/kg",state_ids=[f"S{i+1}" for i in range(len(states))])
+                efficiency=None if refrigerator else metric,COP=metric if refrigerator else None,residuals=[check,*checks],basis="J/kg",state_ids=[f"S{i+1}" for i in range(len(states))],rates=rates,reservoir_check=bound)
 
 def leg(a,b,q,w,kind,path_type="schematic"):
     return dict(inlet=a,outlet=b,heat=q,work=w,kind=kind,path_type=path_type)
@@ -55,7 +71,7 @@ def ideal_path(fluid,l,mode,n=41):
     l["path"]=points
     return l
 
-def otto(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=FluidSpec()):
+def otto(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=FluidSpec(),reservoirs=None):
     r=number(compression_ratio,"ratio",positive=True)
     if r<=1 or fluid.backend!="ideal": raise DomainError("Otto requires ideal gas and ratio>1")
     a=state(fluid,T=T1,p=p1); gamma=a["gamma"]
@@ -65,9 +81,9 @@ def otto(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=FluidSpec()):
     if c["T"]<=b["T"] or d["T"]<=a["T"]: raise DomainError("invalid heat ordering")
     legs=[leg(a,b,0.,a["u"]-b["u"],"adiabatic"),leg(b,c,c["u"]-b["u"],0.,"isochoric"),leg(c,d,0.,c["u"]-d["u"],"adiabatic"),leg(d,a,a["u"]-d["u"],0.,"isochoric")]
     for l,mode in zip(legs,("isentropic","isochoric","isentropic","isochoric")):ideal_path(fluid,l,mode)
-    return report("otto",[a,b,c,d],legs)
+    return report("otto",[a,b,c,d],legs,reservoirs=reservoirs)
 
-def brayton(T1=300.,p1=100000.,pressure_ratio=6.,T3=1200.,eta_c=1.,eta_t=1.,fluid=FluidSpec()):
+def brayton(T1=300.,p1=100000.,pressure_ratio=6.,T3=1200.,eta_c=1.,eta_t=1.,fluid=FluidSpec(),mass_flow=None,reservoirs=None):
     r=number(pressure_ratio,"ratio",positive=True)
     if r<=1 or fluid.backend!="ideal": raise DomainError("Brayton requires ideal gas and ratio>1")
     a=state(fluid,T=T1,p=p1); l1=component(fluid,a,p1*r,"compressor",eta_c); b=l1["outlet"]
@@ -77,9 +93,9 @@ def brayton(T1=300.,p1=100000.,pressure_ratio=6.,T3=1200.,eta_c=1.,eta_t=1.,flui
     if eta_c==1:ideal_path(fluid,l1,"isentropic")
     if eta_t==1:ideal_path(fluid,l3,"isentropic")
     ideal_path(fluid,l2,"isobaric");ideal_path(fluid,l4,"isobaric")
-    return report("brayton",[a,b,c,d],[l1,l2,l3,l4])
+    return report("brayton",[a,b,c,d],[l1,l2,l3,l4],mass_flow=mass_flow,reservoirs=reservoirs)
 
-def rankine(p_low=10000.,p_high=3000000.,T_high=700.,eta_p=.85,eta_t=.85):
+def rankine(p_low=10000.,p_high=3000000.,T_high=700.,eta_p=.85,eta_t=.85,mass_flow=None,reservoirs=None):
     f=FluidSpec("Water","IF97",reference_id="provider-default")
     if not 0<p_low<p_high<22.064e6: raise DomainError("subcritical pressure ordering required")
     a=state(f,p=p_low,Q=0.); l1=component(f,a,p_high,"pump",eta_p); b=l1["outlet"]
@@ -87,9 +103,9 @@ def rankine(p_low=10000.,p_high=3000000.,T_high=700.,eta_p=.85,eta_t=.85):
     if c["phase"] not in ("gas","supercritical_gas") and c["Q"]!=1: raise DomainError("turbine inlet not vapor")
     l3=component(f,c,p_low,"turbine",eta_t); d=l3["outlet"]
     l4=leg(d,a,a["h"]-d["h"],0.,"condenser")
-    return report("rankine",[a,b,c,d],[l1,l2,l3,l4])
+    return report("rankine",[a,b,c,d],[l1,l2,l3,l4],mass_flow=mass_flow,reservoirs=reservoirs)
 
-def refrigeration(T_evap=263.15,T_cond=313.15,eta_c=.8):
+def refrigeration(T_evap=263.15,T_cond=313.15,eta_c=.8,mass_flow=None,reservoirs=None):
     f=FluidSpec("R134a","HEOS",reference_id="provider-default")
     if not T_evap<T_cond: raise DomainError("evaporation must be colder than condensation")
     a=state(f,T=T_evap,Q=1.); c=state(f,T=T_cond,Q=0.)
@@ -98,4 +114,4 @@ def refrigeration(T_evap=263.15,T_cond=313.15,eta_c=.8):
     l3=component(f,c,a["p"],"throttle"); d=l3["outlet"]
     l4=leg(d,a,a["h"]-d["h"],0.,"evaporator")
     if l2["heat"]>=0 or l4["heat"]<=0: raise DomainError("incorrect refrigerator duties")
-    return report("refrigeration",[a,b,c,d],[l1,l2,l3,l4],True)
+    return report("refrigeration",[a,b,c,d],[l1,l2,l3,l4],True,mass_flow=mass_flow,reservoirs=reservoirs)

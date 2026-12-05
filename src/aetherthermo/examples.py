@@ -30,7 +30,7 @@ TEMPLATES={
 import inspect
 from .sdk import REGISTRY
 for name in ("otto","brayton","rankine","refrigeration"):
-    TEMPLATES[name]["parameters"]={k:p.default for k,p in inspect.signature(REGISTRY[name]).parameters.items() if k!="fluid" and p.default is not inspect.Parameter.empty}
+    TEMPLATES[name]["parameters"]={k:p.default for k,p in inspect.signature(REGISTRY[name]).parameters.items() if k!="fluid" and p.default is not inspect.Parameter.empty and p.default is not None}
 def template(name):
     if name not in TEMPLATES: raise KeyError("unknown template")
     from copy import deepcopy
