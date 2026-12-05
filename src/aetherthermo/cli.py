@@ -18,12 +18,12 @@ def main(argv=None):
     def cmd(name):
         s=sp.add_parser(name);s.add_argument("--json",action="store_true");return s
     cmd("doctor")
-    s=cmd("examples");s.add_argument("action",choices=["list"])
+    s=cmd("examples");s.add_argument("action",choices=["list","invalid"])
     s=cmd("new");s.add_argument("name");s.add_argument("--template",required=True);s.add_argument("--out",required=True)
     s=cmd("validate");s.add_argument("project")
     s=cmd("state");s.add_argument("--fluid",default="ideal::Air");s.add_argument("--pair",required=True)
     s=cmd("run");s.add_argument("project");s.add_argument("--out");s.add_argument("--allow-partial",action="store_true")
-    s=cmd("compare");s.add_argument("a");s.add_argument("b")
+    s=cmd("compare");s.add_argument("a");s.add_argument("b");s.add_argument("--model-difference",action="store_true")
     for name in ("render","video"):
         s=cmd(name);s.add_argument("result");s.add_argument("--scene",default="auto");s.add_argument("--out",required=True)
         s.add_argument("--width",type=int,default=1600);s.add_argument("--height",type=int,default=900);s.add_argument("--transparent",action="store_true");s.add_argument("--theme",choices=["dark","light"],default="dark")
@@ -37,7 +37,9 @@ def main(argv=None):
     a=p.parse_args(argv)
     try:
         if a.cmd=="doctor":emit(available_capabilities());return 0
-        if a.cmd=="examples":emit(list(TEMPLATES));return 0
+        if a.cmd=="examples":
+            from .examples import INVALID_TEMPLATES
+            emit(list(TEMPLATES) if a.action=="list" else INVALID_TEMPLATES);return 0
         if a.cmd=="new":emit(save_project(a.out,template(a.template)));return 0
         if a.cmd=="validate":emit({"valid":True,"experiment":load_project(a.project).to_dict()});return 0
         if a.cmd=="state":
@@ -53,7 +55,7 @@ def main(argv=None):
             result=run_experiment(load_project(a.project))
             if a.out:
                 path=Path(a.out);path.mkdir(parents=True,exist_ok=False);atomic_write(path/"result.json",canonical(result))
-        elif a.cmd=="compare":emit(compare_runs(result_at(a.a),result_at(a.b)));return 0
+        elif a.cmd=="compare":emit(compare_runs(result_at(a.a),result_at(a.b),comparison_policy="model_difference" if a.model_difference else "strict"));return 0
         elif a.cmd in ("render","video"):
             from .render import render_scene,video,SceneSpec
             scene=SceneSpec(a.scene,a.width,a.height,theme=a.theme,transparent=a.transparent)

@@ -35,3 +35,14 @@ def template(name):
     if name not in TEMPLATES: raise KeyError("unknown template")
     from copy import deepcopy
     return Experiment.from_dict(deepcopy(TEMPLATES[name]))
+
+# Invalid fixtures deliberately pass structural validation where possible so
+# users can observe model-domain diagnostics through the normal run workflow.
+INVALID_TEMPLATES={
+    "negative-temperature":make("state",{"pair":{"T":-1.,"p":1e5}},"Invalid absolute temperature"),
+    "ambiguous-saturation":make("state",{"fluid":WATER,"pair":{"T":373.1242958476665,"p":101325.}},"Ambiguous water saturation"),
+    "reversed-otto-heat":make("otto",{"T3":310.},"Invalid Otto heat ordering"),
+    "unstable-explicit-slab":make("slab",{"L":1.,"A":1.,"N":5,"k":1.,"rho":1.,"cp":1.,"initial":300.,"left":{"kind":"dirichlet","T":300.},"right":{"kind":"dirichlet","T":300.},"dt":.016,"times":[.02],"method":"forward"},"Unstable half-cell explicit step"),
+    "invalid-efficiency":make("brayton",{"eta_c":0.},"Invalid compressor efficiency"),
+    "reversed-exchanger":make("exchanger",{"C_h":100.,"C_c":100.,"UA":100.,"T_h":300.,"T_c":400.},"Invalid hot/cold inlet ordering"),
+}

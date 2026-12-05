@@ -14,7 +14,7 @@ from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import FileResponse, JSONResponse, Response
 from .contracts import DomainError,strict_loads,canonical
 from .sdk import Experiment,run_experiment,available_capabilities,compare_runs
-from .examples import TEMPLATES,template
+from .examples import TEMPLATES,template,INVALID_TEMPLATES
 from .storage import save_project,read_json,atomic_write,contained
 from .render import SceneSpec
 
@@ -155,6 +155,8 @@ def create_app(workspace="workspace",port=8772):
     def capabilities():return available_capabilities()
     @app.get("/api/v1/examples")
     def examples():return TEMPLATES
+    @app.get("/api/v1/invalid-examples")
+    def invalid_examples():return INVALID_TEMPLATES
     @app.post("/api/v1/projects")
     async def create(req:Request):
         d=await body(req);pid=safe_id(d.get("id"))
@@ -173,7 +175,7 @@ def create_app(workspace="workspace",port=8772):
     @app.post("/api/v1/projects/{pid}/runs")
     async def start(pid:str,req:Request):
         d=await body(req);p=project(pid)
-        if d.get("revision")!=p["revision"]:raise DomainError("stale revision","CONFLICT")
+        if type(d.get("revision")) is not int or d.get("revision")!=p["revision"]:raise DomainError("stale revision","CONFLICT")
         exp=Experiment.from_dict(p["experiment"]).to_dict();rid=uuid.uuid4().hex
         jid=jobs.start(child_run,lambda stage:(exp,str(stage),rid,pid,p['revision']),run_path(rid),"run")
         return {"job_id":jid,"run_id":rid,"revision":p["revision"]}
@@ -196,13 +198,15 @@ def create_app(workspace="workspace",port=8772):
     @app.get("/api/v1/runs/{rid}")
     def run(rid:str):return get(run_path(rid))
     @app.get("/api/v1/compare/{a}/{b}")
-    def compare(a:str,b:str):return compare_runs(run(a),run(b))
+    def compare(a:str,b:str,policy:str="strict"):return compare_runs(run(a),run(b),comparison_policy=policy)
     @app.post("/api/v1/runs/{rid}/exports")
     async def export(rid:str,req:Request):
         d=await body(req);run(rid)
         fmt=d.get("format","svg")
         if fmt not in ("svg","png","mp4","csv","npz","json"):raise DomainError("unsupported format")
-        scene=d.get("scene",{});SceneSpec(**scene)
+        scene=d.get("scene",{})
+        from .schema import validate
+        validate("scene",scene);SceneSpec(**scene)
         aid=uuid.uuid4().hex+"."+fmt
         final=contained(root,"exports/"+aid)
         jid=jobs.start(child_render,lambda stage:(str(run_path(rid)),scene,str(stage),fmt,d.get("fps",24),d.get("seconds",3)),final,"export")

@@ -129,3 +129,12 @@ def test_worker_deadline_preserves_committed(tmp_path):
         assert "deadline" in manager.status(job)["message"]
         assert final.read_text()=="prior" and not manager.jobs[job]["process"].is_alive()
     finally:manager.shutdown()
+
+def test_all_installed_gallery_cli(tmp_path):
+    from aetherthermo.examples import TEMPLATES
+    for name in TEMPLATES:
+        folder=tmp_path/name
+        subprocess.run([sys.executable,"-m","aetherthermo.cli","new",name,"--template",name,"--out",str(folder)],cwd=tmp_path,check=True,capture_output=True)
+        p=subprocess.run([sys.executable,"-m","aetherthermo.cli","run",str(folder),"--json"],cwd=tmp_path,capture_output=True,text=True,check=True)
+        result=json.loads(p.stdout);direct=run_experiment(template(name))
+        assert result["qualified"] and result["input_sha256"]==direct["input_sha256"] and result["values"]==direct["values"]

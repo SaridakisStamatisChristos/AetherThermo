@@ -53,6 +53,13 @@ def test_real_browser(tmp_path):
                 expect(page.locator("#run")).to_be_enabled(timeout=60000)
                 second=json.loads(page.locator("#result").inner_text())
                 assert first["values"]["efficiency"]!=second["values"]["efficiency"]
+                page.locator("#compare-run").select_option(first["run_id"]);page.locator("#compare").click()
+                expect(page.locator("#comparison-note")).to_contain_text("Overlay")
+                expect(page.locator("#liveplot polyline[stroke=\"#a997f5\"]").first).to_be_visible()
+                page.locator("#clear-comparison").click()
+                expect(page.locator("#comparison-note")).to_have_text("")
+                page.locator("#undo").click();assert json.loads(page.locator("#draft").input_value())["parameters"]["compression_ratio"]==8
+                page.locator("#redo").click();assert json.loads(page.locator("#draft").input_value())["parameters"]["compression_ratio"]==9
                 page.reload()
                 expect(page.locator("#template option")).to_have_count(len(TEMPLATES))
                 page.locator("#open").click()
@@ -79,6 +86,13 @@ def test_real_browser(tmp_path):
                     expect(page.locator("#run")).to_be_enabled(timeout=60000)
                     result=json.loads(page.locator("#result").inner_text())
                     assert result["qualified"],(name,result["status"],result["diagnostics"])
+                page.set_viewport_size({"width":600,"height":850})
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
+                page.locator("#invalid-template").select_option("unstable-explicit-slab",force=True) if page.locator("#invalid-template").is_visible() else page.locator("summary").first.click()
+                page.locator("#invalid-template").select_option("unstable-explicit-slab")
+                page.locator("#invalid-load").click();page.locator("#run").click()
+                expect(page.locator("#run")).to_be_enabled(timeout=60000)
+                invalid=json.loads(page.locator("#result").inner_text());assert not invalid["qualified"]
                 assert not external,external
                 browser.close()
         finally:
