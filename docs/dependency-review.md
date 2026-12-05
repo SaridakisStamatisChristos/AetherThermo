@@ -23,3 +23,7 @@ Evidence: [baseline artifact](https://github.com/SaridakisStamatisChristos/Aethe
 ## Repaired candidate inventory
 
 [Ubuntu 3.12 final artifact](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643/artifacts/15944611791), manifest SHA-256 `6de05c883e3a563fe646a3b6aac6f63ba9f9e587e1e376a350d2ccd91a0ba2be`: 46 distributions, 45 with identified bundled notices. NumPy 2.2.6 has four, SciPy 1.15.3 five. CoolProp 7.1.0 has zero identified wheel notices; upstream [MIT license at v7.1.0](https://github.com/CoolProp/CoolProp/blob/v7.1.0/LICENSE) observed. The exact wheel metadata, license paths/hashes, native filenames and extracted notices are in the artifact. Review all bundled library terms and supply applicable notices before redistribution; not legal clearance.
+
+## Source notice recovery
+
+The pinned CoolProp v7.1.0 source and identified external dependency license texts are preserved under `third-party/coolprop/`, with source revision/path registry. Wheelhouse generation hashes and copies these supplemental texts. Source inclusion is conservative: presence in the source tree does not establish that a component is compiled into a particular platform wheel. Binary-specific redistribution and fluid data rights still require review; missing source notices are recorded rather than guessed.

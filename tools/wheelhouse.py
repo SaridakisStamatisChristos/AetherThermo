@@ -33,6 +33,12 @@ def main():
         sha=hashlib.sha256(path.read_bytes()).hexdigest()
         records.append(dict(name=md["Name"],version=md["Version"],wheel=path.name,sha256=sha,license_expression=md.get("License-Expression"),license=md.get("License"),license_classifiers=[v for v in md.get_all("Classifier",[]) if v.startswith("License ::")],license_files=license_files,license_sha256=license_hashes,native_files=native,requires_dist=md.get_all("Requires-Dist",[]),source_url="https://pypi.org/project/"+md["Name"]+"/"+md["Version"]+"/" if md["Name"]!="aetherthermo" else "https://github.com/SaridakisStamatisChristos/AetherThermo"))
         requirements.append(f'{md["Name"]}=={md["Version"]} --hash=sha256:{sha}')
+    supplemental=[]
+    for item in sorted((source/"third-party"/"coolprop").glob("*.txt")):
+        raw=item.read_bytes();dest=notices/("source-"+item.name);dest.write_bytes(raw)
+        supplemental.append({"file":dest.name,"sha256":hashlib.sha256(raw).hexdigest(),"source_registry":"third-party/coolprop/sources.json"})
+    registry=source/"third-party"/"coolprop"/"sources.json"
+    if registry.is_file():(notices/"source-registry.json").write_bytes(registry.read_bytes())
     (root/"requirements.lock").write_text("\n".join(requirements)+"\n",encoding="utf-8")
-    (root/"manifest.json").write_text(json.dumps({"python":sys.version,"platform":platform.platform(),"machine":platform.machine(),"packages":records,"extras":a.extras,"license_scope":"wheel metadata and bundled notices; not legal certification"},indent=2),encoding="utf-8")
+    (root/"manifest.json").write_text(json.dumps({"python":sys.version,"platform":platform.platform(),"machine":platform.machine(),"packages":records,"extras":a.extras,"supplemental_source_notices":supplemental,"license_scope":"wheel metadata, bundled notices and version-pinned source notices; not legal certification"},indent=2),encoding="utf-8")
 if __name__=="__main__":main()

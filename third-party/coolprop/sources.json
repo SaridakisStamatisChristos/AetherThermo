@@ -1,0 +1,37 @@
+[
+  {
+    "source": "https://github.com/CoolProp/CoolProp/blob/v7.1.0/LICENSE",
+    "path": "third-party/coolprop/CoolProp-7.1.0-MIT.txt",
+    "git_blob": "2bcd1175645f85feec6ebdb20beb569c9f5a58c3"
+  },
+  {
+    "source": "https://github.com/CoolProp/CoolProp/blob/v7.1.0/externals/miniz-3.0.2/LICENSE",
+    "path": "third-party/coolprop/miniz-3.0.2.txt",
+    "git_blob": "b6ff45a30fb56f0bbd9e398f4997b2d491e25ad3"
+  },
+  {
+    "source": "https://github.com/CoolProp/CoolProp/blob/v7.1.0/externals/incbin/UNLICENSE",
+    "path": "third-party/coolprop/incbin.txt",
+    "git_blob": "68a49daad8ff7e35068f2b7a97d643aab440eaec"
+  },
+  {
+    "source": "https://github.com/CoolProp/IF97/blob/3ddd548f87f55db921a490ae4facb36162497009/LICENSE",
+    "path": "third-party/coolprop/IF97.txt",
+    "git_blob": "a106c4a57f1f9a11ec0097984fa84c3dce0c5241"
+  },
+  {
+    "source": "https://github.com/fmtlib/fmt/blob/9cf9f38eded63e5e0fb95cd536ba51be601d7fa2/LICENSE",
+    "path": "third-party/coolprop/fmt.txt",
+    "git_blob": "1cd1ef92696b65b2ecb0e560e622f0a0e869dcf3"
+  },
+  {
+    "source": "https://github.com/pybind/pybind11/blob/76b7f53649580b66b559752de6a39d98477ff1da/LICENSE",
+    "path": "third-party/coolprop/pybind11.txt",
+    "git_blob": "e466b0dfda14f3a7c8ece512937eb99c8b7b6d68"
+  },
+  {
+    "source": "https://github.com/Tencent/rapidjson/blob/24b5e7a8b27f42fa16b96fc70aade9106cf7102f/license.txt",
+    "path": "third-party/coolprop/rapidjson.txt",
+    "git_blob": "7ccc161c84b243687498a0dae5043c1da6173ac4"
+  }
+]
