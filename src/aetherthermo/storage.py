@@ -101,11 +101,18 @@ def recover_project(root,target):
     if target.exists():raise DomainError("recovery requires a new destination","CONFLICT")
     data=validate("project",read_json(contained(root,"project.previous.json")))
     exp=Experiment.from_dict(data["experiment"])
-    target.mkdir(parents=True,exist_ok=False)
-    result=save_project(target,exp)
-    record={"source_revision":data["revision"],"source_sha256":digest(data),"recovered_revision":result["revision"]}
-    atomic_write(target/"recovery.json",canonical(record))
-    return record
+    target.parent.mkdir(parents=True,exist_ok=True)
+    stage=Path(tempfile.mkdtemp(prefix=".thermo-recover-",dir=target.parent))
+    import shutil
+    try:
+        result=save_project(stage,exp)
+        record={"source_revision":data["revision"],"source_sha256":digest(data),"recovered_revision":result["revision"]}
+        atomic_write(stage/"recovery.json",canonical(record))
+        if target.exists():raise DomainError("recovery destination exists","CONFLICT")
+        os.rename(stage,target)
+        return record
+    finally:
+        if stage.exists():shutil.rmtree(stage)
 
 def migrate_project(source,target):
     """Import the supported legacy bare v1 experiment into a new revisioned project.

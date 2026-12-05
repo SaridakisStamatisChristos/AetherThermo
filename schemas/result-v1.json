@@ -19,8 +19,21 @@
       "pattern": "^[a-f0-9]{64}$"
     },
     "model_id": {
-      "type": "string",
-      "maxLength": 200
+      "enum": [
+        "state",
+        "sweep",
+        "saturation",
+        "closed_process",
+        "steady_component",
+        "otto",
+        "brayton",
+        "rankine",
+        "refrigeration",
+        "resistance",
+        "lumped",
+        "slab",
+        "exchanger"
+      ]
     },
     "status": {
       "type": "string",
@@ -1795,6 +1808,2084 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "state"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "state"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/state"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "sweep"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "sweep"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/sweep"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "saturation"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "saturation"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/saturation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "closed_process"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "closed_process"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/closed_process"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "steady_component"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "steady_component"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/component"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "otto"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "otto"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/cycle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "brayton"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "brayton"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/cycle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "rankine"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "rankine"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/cycle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "refrigeration"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "refrigeration"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/cycle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "resistance"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "resistance"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/resistance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "lumped"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "lumped"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/lumped"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "slab"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "slab"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/slab"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "model_id": {
+            "const": "exchanger"
+          }
+        },
+        "required": [
+          "model_id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "kind": {
+                "const": "exchanger"
+              }
+            }
+          },
+          "values": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/exchanger"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
     }
-  ]
+  ],
+  "$defs": {
+    "residual": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "units": {
+          "type": "string"
+        },
+        "passed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "scale",
+        "tolerance",
+        "units",
+        "passed"
+      ],
+      "additionalProperties": false
+    },
+    "fluid": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "Air",
+            "Water",
+            "CO2",
+            "Nitrogen",
+            "R134a"
+          ]
+        },
+        "backend": {
+          "enum": [
+            "ideal",
+            "HEOS",
+            "IF97"
+          ]
+        },
+        "R": {
+          "type": "number"
+        },
+        "cp": {
+          "type": "number"
+        },
+        "T0": {
+          "type": "number"
+        },
+        "p0": {
+          "type": "number"
+        },
+        "u0": {
+          "type": "number"
+        },
+        "h0": {
+          "type": "number"
+        },
+        "s0": {
+          "type": "number"
+        },
+        "reference_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "backend",
+        "R",
+        "cp",
+        "T0",
+        "p0",
+        "u0",
+        "h0",
+        "s0",
+        "reference_id"
+      ],
+      "additionalProperties": false
+    },
+    "pair": {
+      "type": "object",
+      "properties": {
+        "T": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "p": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "rho": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number"
+        },
+        "s": {
+          "type": "number"
+        },
+        "Q": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [],
+      "additionalProperties": false,
+      "minProperties": 2,
+      "maxProperties": 2
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "T": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "p": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "v": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "rho": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number"
+        },
+        "u": {
+          "type": "number"
+        },
+        "s": {
+          "type": "number"
+        },
+        "Q": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cp": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cv": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "vapor_volume_fraction": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dpdT_v": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dpdv_T": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "enum": [
+              "unknown",
+              "critical_point",
+              "not_imposed"
+            ]
+          }
+        },
+        "backend_version": {
+          "type": "string"
+        },
+        "fluid": {
+          "$ref": "#/$defs/fluid"
+        },
+        "pair": {
+          "$ref": "#/$defs/pair"
+        },
+        "basis": {
+          "const": "mass"
+        },
+        "residuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/residual"
+          },
+          "minItems": 1,
+          "maxItems": 10
+        },
+        "property_status": {
+          "type": "object",
+          "properties": {
+            "Q": {
+              "enum": [
+                "VALID",
+                "UNDEFINED_OR_UNSUPPORTED"
+              ]
+            },
+            "cp": {
+              "enum": [
+                "VALID",
+                "UNDEFINED_OR_UNSUPPORTED"
+              ]
+            },
+            "cv": {
+              "enum": [
+                "VALID",
+                "UNDEFINED_OR_UNSUPPORTED"
+              ]
+            },
+            "gamma": {
+              "enum": [
+                "VALID",
+                "UNDEFINED_OR_UNSUPPORTED"
+              ]
+            },
+            "vapor_volume_fraction": {
+              "enum": [
+                "VALID",
+                "UNDEFINED_OR_UNSUPPORTED"
+              ]
+            },
+            "dpdT_v": {
+              "enum": [
+                "VALID",
+                "UNDEFINED_OR_UNSUPPORTED"
+              ]
+            },
+            "dpdv_T": {
+              "enum": [
+                "VALID",
+                "UNDEFINED_OR_UNSUPPORTED"
+              ]
+            }
+          },
+          "required": [
+            "Q",
+            "cp",
+            "cv",
+            "gamma",
+            "vapor_volume_fraction",
+            "dpdT_v",
+            "dpdv_T"
+          ],
+          "additionalProperties": false
+        },
+        "formulation": {
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resolved_pair": {
+          "$ref": "#/$defs/pair"
+        },
+        "inversion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "T",
+        "p",
+        "v",
+        "rho",
+        "h",
+        "u",
+        "s",
+        "Q",
+        "cp",
+        "cv",
+        "gamma",
+        "vapor_volume_fraction",
+        "dpdT_v",
+        "dpdv_T",
+        "phase",
+        "backend_version",
+        "fluid",
+        "pair",
+        "basis",
+        "residuals",
+        "property_status"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "Q": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "Q"
+            ]
+          },
+          "then": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "Q": {
+                    "const": "UNDEFINED_OR_UNSUPPORTED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "Q": {
+                    "const": "VALID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "cp": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "cp"
+            ]
+          },
+          "then": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "cp": {
+                    "const": "UNDEFINED_OR_UNSUPPORTED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "cp": {
+                    "const": "VALID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "cv": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "cv"
+            ]
+          },
+          "then": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "cv": {
+                    "const": "UNDEFINED_OR_UNSUPPORTED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "cv": {
+                    "const": "VALID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "gamma": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "gamma"
+            ]
+          },
+          "then": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "gamma": {
+                    "const": "UNDEFINED_OR_UNSUPPORTED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "gamma": {
+                    "const": "VALID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "vapor_volume_fraction": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "vapor_volume_fraction"
+            ]
+          },
+          "then": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "vapor_volume_fraction": {
+                    "const": "UNDEFINED_OR_UNSUPPORTED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "vapor_volume_fraction": {
+                    "const": "VALID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "dpdT_v": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "dpdT_v"
+            ]
+          },
+          "then": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "dpdT_v": {
+                    "const": "UNDEFINED_OR_UNSUPPORTED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "dpdT_v": {
+                    "const": "VALID"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "dpdv_T": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "dpdv_T"
+            ]
+          },
+          "then": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "dpdv_T": {
+                    "const": "UNDEFINED_OR_UNSUPPORTED"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "property_status": {
+                "properties": {
+                  "dpdv_T": {
+                    "const": "VALID"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "sweep": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "coordinate": {
+                    "type": "number"
+                  },
+                  "valid": {
+                    "const": true
+                  },
+                  "state": {
+                    "$ref": "#/$defs/state"
+                  }
+                },
+                "required": [
+                  "coordinate",
+                  "valid",
+                  "state"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "coordinate": {
+                    "type": "number"
+                  },
+                  "valid": {
+                    "const": false
+                  },
+                  "state": {
+                    "type": "null"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "coordinate",
+                  "valid",
+                  "state",
+                  "status",
+                  "message"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "status": {
+          "enum": [
+            "VALID",
+            "PARTIAL_DOMAIN"
+          ]
+        }
+      },
+      "required": [
+        "rows",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "balance": {
+      "type": "object",
+      "properties": {
+        "energy": {
+          "$ref": "#/$defs/residual"
+        },
+        "mass": {
+          "$ref": "#/$defs/residual"
+        },
+        "terms": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "entropy_generation": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "entropy_status": {
+          "enum": [
+            "UNKNOWN_BOUNDARY",
+            "VALID",
+            "SECOND_LAW_VIOLATION"
+          ]
+        }
+      },
+      "required": [
+        "energy",
+        "terms",
+        "entropy_generation",
+        "entropy_status"
+      ],
+      "additionalProperties": false
+    },
+    "component": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "inlet": {
+          "$ref": "#/$defs/state"
+        },
+        "outlet": {
+          "$ref": "#/$defs/state"
+        },
+        "isentropic_outlet": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/state"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heat": {
+          "type": "number"
+        },
+        "work": {
+          "type": "number"
+        },
+        "balance": {
+          "$ref": "#/$defs/balance"
+        },
+        "basis": {
+          "const": "J/kg"
+        },
+        "path_type": {
+          "enum": [
+            "schematic",
+            "equilibrium"
+          ]
+        },
+        "rates": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pump_model": {
+          "type": "string"
+        },
+        "approximation_delta_h": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 10001
+        }
+      },
+      "required": [
+        "kind",
+        "inlet",
+        "outlet",
+        "isentropic_outlet",
+        "heat",
+        "work",
+        "balance",
+        "basis",
+        "path_type",
+        "rates",
+        "pump_model",
+        "approximation_delta_h",
+        "warnings"
+      ],
+      "additionalProperties": false
+    },
+    "leg": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "inlet": {
+          "$ref": "#/$defs/state"
+        },
+        "outlet": {
+          "$ref": "#/$defs/state"
+        },
+        "isentropic_outlet": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/state"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "heat": {
+          "type": "number"
+        },
+        "work": {
+          "type": "number"
+        },
+        "balance": {
+          "$ref": "#/$defs/balance"
+        },
+        "basis": {
+          "const": "J/kg"
+        },
+        "path_type": {
+          "enum": [
+            "schematic",
+            "equilibrium"
+          ]
+        },
+        "rates": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pump_model": {
+          "type": "string"
+        },
+        "approximation_delta_h": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 10001
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/state"
+          },
+          "minItems": 2,
+          "maxItems": 10001
+        },
+        "id": {
+          "type": "string"
+        },
+        "from_state": {
+          "type": "string"
+        },
+        "to_state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "inlet",
+        "outlet",
+        "heat",
+        "work",
+        "kind",
+        "path_type",
+        "id",
+        "from_state",
+        "to_state"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "path_type": {
+                "const": "equilibrium"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "path"
+            ]
+          }
+        }
+      ]
+    },
+    "cycle": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "otto",
+            "brayton",
+            "rankine",
+            "refrigeration"
+          ]
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/state"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "legs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/leg"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "heat_in": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heat_out": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "net_work": {
+          "type": "number"
+        },
+        "efficiency": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "COP": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "residuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/residual"
+          },
+          "minItems": 5,
+          "maxItems": 5
+        },
+        "basis": {
+          "const": "J/kg"
+        },
+        "state_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "rates": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "mass_flow_kg_s": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "heat_in_W": {
+                  "type": "number"
+                },
+                "heat_out_W": {
+                  "type": "number"
+                },
+                "net_work_W": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "mass_flow_kg_s",
+                "heat_in_W",
+                "heat_out_W",
+                "net_work_W"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reservoir_check": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "hot_K": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "cold_K": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "limit": {
+                  "type": "number"
+                },
+                "entropy_generation_J_kg_K": {
+                  "type": "number"
+                },
+                "scope": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "hot_K",
+                "cold_K",
+                "limit",
+                "entropy_generation_J_kg_K",
+                "scope"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "VALID",
+            "NOT_QUALIFIED"
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 10001
+        }
+      },
+      "required": [
+        "kind",
+        "states",
+        "legs",
+        "heat_in",
+        "heat_out",
+        "net_work",
+        "efficiency",
+        "COP",
+        "residuals",
+        "basis",
+        "state_ids",
+        "rates",
+        "reservoir_check",
+        "status",
+        "warnings"
+      ],
+      "additionalProperties": false
+    },
+    "saturation": {
+      "type": "object",
+      "properties": {
+        "liquid": {
+          "$ref": "#/$defs/sweep"
+        },
+        "vapor": {
+          "$ref": "#/$defs/sweep"
+        }
+      },
+      "required": [
+        "liquid",
+        "vapor"
+      ],
+      "additionalProperties": false
+    },
+    "closed_process": {
+      "type": "object",
+      "properties": {
+        "states": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/state"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/state"
+          },
+          "minItems": 2,
+          "maxItems": 10001
+        },
+        "heat": {
+          "type": "number"
+        },
+        "work": {
+          "type": "number"
+        },
+        "delta_u": {
+          "type": "number"
+        },
+        "delta_s": {
+          "type": "number"
+        },
+        "mass_kg": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "specific": {
+          "type": "object",
+          "properties": {
+            "heat": {
+              "type": "number"
+            },
+            "work": {
+              "type": "number"
+            },
+            "delta_u": {
+              "type": "number"
+            },
+            "delta_s": {
+              "type": "number"
+            },
+            "energy_units": {
+              "const": "J/kg"
+            },
+            "entropy_units": {
+              "const": "J/(kg K)"
+            }
+          },
+          "required": [
+            "heat",
+            "work",
+            "delta_u",
+            "delta_s",
+            "energy_units",
+            "entropy_units"
+          ],
+          "additionalProperties": false
+        },
+        "balance": {
+          "$ref": "#/$defs/balance"
+        },
+        "basis": {
+          "const": "J"
+        },
+        "assumption": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "states",
+        "path",
+        "heat",
+        "work",
+        "delta_u",
+        "delta_s",
+        "mass_kg",
+        "specific",
+        "balance",
+        "basis",
+        "assumption"
+      ],
+      "additionalProperties": false
+    },
+    "resistance": {
+      "type": "object",
+      "properties": {
+        "resistances": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "temperatures": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 10001
+        },
+        "heat_rate": {
+          "type": "number"
+        },
+        "heat_flux": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "resistance_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "insulated": {
+          "type": "boolean"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 10001
+        },
+        "residuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/residual"
+          },
+          "minItems": 0,
+          "maxItems": 20001
+        }
+      },
+      "required": [
+        "resistances",
+        "temperatures",
+        "heat_rate",
+        "heat_flux",
+        "resistance_labels",
+        "residuals"
+      ],
+      "additionalProperties": false
+    },
+    "lumped": {
+      "type": "object",
+      "properties": {
+        "times": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "T": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "heat": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "storage": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "tau": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "Bi": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "maxItems": 10001
+        },
+        "residuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/residual"
+          },
+          "minItems": 0,
+          "maxItems": 20001
+        }
+      },
+      "required": [
+        "times",
+        "T",
+        "heat",
+        "storage",
+        "tau",
+        "Bi",
+        "warnings",
+        "residuals"
+      ],
+      "additionalProperties": false
+    },
+    "slab": {
+      "type": "object",
+      "properties": {
+        "times": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "x": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "maxItems": 10001
+        },
+        "T": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 0,
+            "maxItems": 10001
+          },
+          "minItems": 1,
+          "maxItems": 2000
+        },
+        "boundary_inward_W": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 0,
+            "maxItems": 10001
+          },
+          "minItems": 1,
+          "maxItems": 2000
+        },
+        "last_step_boundary_inward_W": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 0,
+            "maxItems": 10001
+          },
+          "minItems": 1,
+          "maxItems": 2000
+        },
+        "interface_plus_x_W": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 0,
+            "maxItems": 10001
+          },
+          "minItems": 1,
+          "maxItems": 2000
+        },
+        "residuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/residual"
+          },
+          "minItems": 0,
+          "maxItems": 20001
+        },
+        "method": {
+          "enum": [
+            "forward",
+            "backward"
+          ]
+        },
+        "actual_max_dt": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "explicit_stability_limit_s": {
+          "anyOf": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "times",
+        "x",
+        "edges",
+        "T",
+        "boundary_inward_W",
+        "last_step_boundary_inward_W",
+        "interface_plus_x_W",
+        "residuals",
+        "method",
+        "actual_max_dt",
+        "explicit_stability_limit_s",
+        "steps"
+      ],
+      "additionalProperties": false
+    },
+    "exchanger": {
+      "type": "object",
+      "properties": {
+        "effectiveness": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "model_effectiveness": {
+          "type": "number"
+        },
+        "NTU": {
+          "type": "number",
+          "minimum": 0
+        },
+        "C_r": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heat_rate": {
+          "type": "number",
+          "minimum": 0
+        },
+        "T_hot_out": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "T_cold_out": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "terminal_differences": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "LMTD": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "residuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/residual"
+          },
+          "minItems": 0,
+          "maxItems": 20001
+        },
+        "configuration": {
+          "enum": [
+            "counterflow",
+            "parallel"
+          ]
+        },
+        "profile": {
+          "type": "object",
+          "properties": {
+            "coordinate": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "maxItems": 10001
+            },
+            "hot_K": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "maxItems": 10001
+            },
+            "cold_K": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 1,
+              "maxItems": 10001
+            },
+            "basis": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "coordinate",
+            "hot_K",
+            "cold_K",
+            "basis"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "effectiveness",
+        "model_effectiveness",
+        "NTU",
+        "C_r",
+        "heat_rate",
+        "T_hot_out",
+        "T_cold_out",
+        "terminal_differences",
+        "LMTD",
+        "residuals",
+        "configuration",
+        "profile"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

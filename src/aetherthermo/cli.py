@@ -45,6 +45,8 @@ def main(argv=None):
         if a.cmd=="validate":emit({"valid":True,"experiment":load_project(a.project).to_dict()});return 0
         if a.cmd=="state":
             backend,name=a.fluid.split("::")
+            from .contracts import FluidSpec
+            FluidSpec(name,backend,reference_id="air-demo-300K" if backend=="ideal" else "provider-default")
             from .units import parse_state_quantity
             pair={};display={}
             for item in a.pair.split(","):
