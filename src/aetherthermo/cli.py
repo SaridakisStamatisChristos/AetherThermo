@@ -1,0 +1,80 @@
+"""Command-line entrypoint, no studio import on kernel paths."""
+import argparse
+import sys
+import json
+from pathlib import Path
+from .contracts import DomainError,canonical
+from .sdk import run_experiment,available_capabilities,compare_runs,Experiment
+from .examples import TEMPLATES,template
+from .storage import save_project,load_project,export_bundle,verify_bundle,read_json,atomic_write
+
+def emit(data):print(canonical(data).decode())
+def result_at(path):
+    p=Path(path)
+    return read_json(p/"result.json" if p.is_dir() else p)
+def main(argv=None):
+    p=argparse.ArgumentParser(prog="aetherthermo")
+    sp=p.add_subparsers(dest="cmd",required=True)
+    def cmd(name):
+        s=sp.add_parser(name);s.add_argument("--json",action="store_true");return s
+    cmd("doctor")
+    s=cmd("examples");s.add_argument("action",choices=["list"])
+    s=cmd("new");s.add_argument("name");s.add_argument("--template",required=True);s.add_argument("--out",required=True)
+    s=cmd("validate");s.add_argument("project")
+    s=cmd("state");s.add_argument("--fluid",default="ideal::Air");s.add_argument("--pair",required=True)
+    s=cmd("run");s.add_argument("project");s.add_argument("--out");s.add_argument("--allow-partial",action="store_true")
+    s=cmd("compare");s.add_argument("a");s.add_argument("b")
+    for name in ("render","video"):
+        s=cmd(name);s.add_argument("result");s.add_argument("--scene",default="auto");s.add_argument("--out",required=True)
+        s.add_argument("--width",type=int,default=1600);s.add_argument("--height",type=int,default=900)
+        if name=="video":s.add_argument("--fps",type=int,default=24);s.add_argument("--seconds",type=int,default=3)
+        else:s.add_argument("--format",choices=["png","svg"])
+    s=cmd("export");s.add_argument("result");s.add_argument("--format",default="bundle");s.add_argument("--out",required=True)
+    s=cmd("verify");s.add_argument("bundle")
+    s=cmd("serve");s.add_argument("--host",default="127.0.0.1");s.add_argument("--port",type=int,default=8772);s.add_argument("--workspace",default="workspace")
+    a=p.parse_args(argv)
+    try:
+        if a.cmd=="doctor":emit(available_capabilities());return 0
+        if a.cmd=="examples":emit(list(TEMPLATES));return 0
+        if a.cmd=="new":emit(save_project(a.out,template(a.template)));return 0
+        if a.cmd=="validate":emit({"valid":True,"experiment":load_project(a.project).to_dict()});return 0
+        if a.cmd=="state":
+            backend,name=a.fluid.split("::")
+            pair={}
+            for item in a.pair.split(","):
+                k,v=item.split("=")
+                if k in pair:raise DomainError("duplicate property")
+                pair[k]=float(v)
+            e=Experiment("state",{"fluid":{"id":name,"backend":backend,"reference_id":"air-demo-300K" if backend=="ideal" else "provider-default"},"pair":pair})
+            result=run_experiment(e)
+        elif a.cmd=="run":
+            result=run_experiment(load_project(a.project))
+            if a.out:
+                path=Path(a.out);path.mkdir(parents=True,exist_ok=False);atomic_write(path/"result.json",canonical(result))
+        elif a.cmd=="compare":emit(compare_runs(result_at(a.a),result_at(a.b)));return 0
+        elif a.cmd in ("render","video"):
+            from .render import render_scene,video,SceneSpec
+            scene=SceneSpec(a.scene,a.width,a.height)
+            if a.cmd=="render" and a.format and Path(a.out).suffix!="."+a.format:raise DomainError("format and extension differ")
+            emit(render_scene(result_at(a.result),scene,a.out) if a.cmd=="render" else video(result_at(a.result),scene,a.out,a.fps,a.seconds));return 0
+        elif a.cmd=="export":emit(export_bundle(result_at(a.result),a.out,format=a.format));return 0
+        elif a.cmd=="verify":emit({"verified":True,"input_sha256":verify_bundle(a.bundle)["input_sha256"]});return 0
+        elif a.cmd=="serve":
+            if a.host!="127.0.0.1":raise DomainError("loopback only")
+            from .studio import serve
+            serve(a.workspace,a.port);return 0
+        emit(result)
+        if result["qualified"] or (result["status"]=="PARTIAL_DOMAIN" and getattr(a,"allow_partial",False)):return 0
+        if result["status"]=="UNSUPPORTED_MODEL":return 4
+        if result["status"] in ("NUMERICAL_FAILURE","NOT_QUALIFIED"):return 3
+        if result["status"]=="RESOURCE_LIMIT":return 5
+        if result["status"]=="CANCELLED":return 130
+        return 2
+    except KeyboardInterrupt:return 130
+    except ImportError as exc:
+        print(str(exc),file=sys.stderr);return 4
+    except (DomainError,ValueError,KeyError,TypeError) as exc:
+        print(str(exc),file=sys.stderr);return 2
+    except OSError as exc:
+        print(str(exc),file=sys.stderr);return 5
+if __name__=="__main__":sys.exit(main())
