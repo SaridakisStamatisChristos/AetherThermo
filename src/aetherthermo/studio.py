@@ -18,16 +18,21 @@ from .examples import TEMPLATES,template
 from .storage import save_project,read_json,atomic_write,contained
 from .render import SceneSpec
 
-def child_run(exp, path, rid, pid, revision):
-    result=run_experiment(exp)
+def child_run(exp, path, rid, pid, revision, cancel):
+    result=run_experiment(exp,cancel=cancel.is_set)
+    if cancel.is_set():return
     result['run_id']=rid
     result['project']={'id':pid,'revision':revision}
     atomic_write(path,canonical(result))
 
-def child_render(result_path,scene,path,fmt,fps,seconds):
+def child_render(result_path,scene,path,fmt,fps,seconds,cancel):
     from .render import render_scene,video
     result=read_json(result_path)
-    if fmt=="mp4":video(result,SceneSpec(**scene),path,fps,seconds)
+    if cancel.is_set():return
+    if fmt=="mp4":video(result,SceneSpec(**scene),path,fps,seconds,cancel=cancel.is_set)
+    elif fmt in ("csv","npz","json"):
+        from .exchange import export_result
+        export_result(result,path,format=fmt)
     else:render_scene(result,SceneSpec(**scene),path)
 
 class JobManager:
@@ -41,8 +46,9 @@ class JobManager:
             if sum(j["state"]=="running" for j in self.jobs.values())>=self.limit:raise DomainError("worker cap reached","RESOURCE_LIMIT")
             jid=uuid.uuid4().hex;work=self.root/("pending-"+jid);work.mkdir()
             stage=work/final.name
-            process=self.context.Process(target=target,args=args_builder(stage),daemon=True)
-            j={"id":jid,"state":"running","kind":kind,"process":process,"stage":stage,"final":final,"started":time.monotonic(),"message":None}
+            cancel=self.context.Event()
+            process=self.context.Process(target=target,args=(*args_builder(stage),cancel),daemon=True)
+            j={"id":jid,"state":"running","kind":kind,"process":process,"cancel":cancel,"stage":stage,"final":final,"started":time.monotonic(),"message":None}
             try:process.start()
             except BaseException:
                 work.rmdir();raise
@@ -50,7 +56,8 @@ class JobManager:
             threading.Thread(target=self.monitor,args=(jid,),daemon=True).start()
             return jid
     def stop(self,j):
-        p=j["process"]
+        p=j["process"];j["cancel"].set()
+        p.join(3)
         if p.is_alive():p.terminate();p.join(2)
         if p.is_alive():p.kill()
         p.join()
@@ -194,7 +201,7 @@ def create_app(workspace="workspace",port=8772):
     async def export(rid:str,req:Request):
         d=await body(req);run(rid)
         fmt=d.get("format","svg")
-        if fmt not in ("svg","png","mp4"):raise DomainError("unsupported format")
+        if fmt not in ("svg","png","mp4","csv","npz","json"):raise DomainError("unsupported format")
         scene=d.get("scene",{});SceneSpec(**scene)
         aid=uuid.uuid4().hex+"."+fmt
         final=contained(root,"exports/"+aid)
@@ -202,7 +209,7 @@ def create_app(workspace="workspace",port=8772):
         return {"job_id":jid,"artifact_id":aid}
     @app.get("/api/v1/artifacts/{aid}")
     def artifact(aid:str):
-        if not re.fullmatch(r"[a-f0-9]{32}\.(svg|png|mp4)",aid):raise HTTPException(404)
+        if not re.fullmatch(r"[a-f0-9]{32}\.(svg|png|mp4|csv|npz|json)",aid):raise HTTPException(404)
         p=contained(root,"exports/"+aid)
         if not p.is_file():raise HTTPException(404)
         return FileResponse(p,filename=aid,content_disposition_type="inline")

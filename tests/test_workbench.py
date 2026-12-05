@@ -67,3 +67,11 @@ def test_cycle_video_qualification(tmp_path):
     m=video(r,SceneSpec(kind="cycle-pv",width=640,height=360),tmp_path/"otto.mp4",fps=30,seconds=2)
     assert m["frames"]==60
     assert m["source_indices"][0]==0 and m["source_indices"][-1]==3
+
+def test_video_cancel_never_publishes_manifest(tmp_path):
+    import pytest
+    from aetherthermo.contracts import DomainError
+    r=run_experiment(template("otto"));p=tmp_path/"cancel.mp4"
+    with pytest.raises(DomainError) as err:video(r,SceneSpec(width=640,height=360),p,cancel=lambda:True)
+    assert err.value.code=="CANCELLED"
+    assert not p.exists() and not p.with_suffix(".manifest.json").exists()

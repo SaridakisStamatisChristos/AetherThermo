@@ -55,7 +55,7 @@ async function run(){
 function bind(id,fn){$(id).addEventListener('click',async()=>{try{await fn()}catch(e){status(e.message)}})}
 bind('load',selectTemplate);bind('save',async()=>{await save();status('Saved.')});bind('open',async()=>{const p=await api('projects/'+encodeURIComponent($('pid').value));projectId=$('pid').value;revision=p.revision;setDraft(p.experiment);$('revision').textContent='Saved revision '+revision;history=[];$('history').replaceChildren();for(const x of await api('projects/'+encodeURIComponent(projectId)+'/runs'))addHistory(x.run_id,x.revision);if(history.length){$('history').value=history.at(-1);await showRun(history.at(-1))}});
 bind('run',run);bind('cancel',async()=>{if(job)await api('jobs/'+job+'/cancel','POST',{})});bind('render',()=>{showInteractive();return draw()});
-for(const f of ['svg','png','mp4'])bind(f,()=>draw(f,true));
+for(const f of ['svg','png','mp4','csv','npz'])bind(f,()=>draw(f,true));
 bind('json',()=>{if(!lastResult)throw Error('No result');const url=URL.createObjectURL(new Blob([JSON.stringify(lastResult,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='result.json';a.click();URL.revokeObjectURL(url)});
 bind('theme',()=>document.body.classList.toggle('light'));bind('undo',()=>{if(undo.length){redo.push($('draft').value);setDraft(JSON.parse(undo.pop()),false)}});bind('redo',()=>{if(redo.length){undo.push($('draft').value);setDraft(JSON.parse(redo.pop()),false)}});
 bind('compare',async()=>{if(history.length<2)throw Error('Two runs required');$('result').textContent=JSON.stringify(await api('compare/'+history.at(-2)+'/'+history.at(-1)),null,2)});

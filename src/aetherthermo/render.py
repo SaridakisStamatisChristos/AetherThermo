@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import tempfile
 import math
+import time
 import numpy as np
 from .contracts import DomainError,digest,integer
 from .storage import atomic_write
@@ -120,8 +121,11 @@ def render_scene(result,scene,target):
     finally:plt.close(fig)
     return {"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"format":target.suffix[1:]}
 
-def video(result,scene,target,fps=24,seconds=3):
+def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
     fps=integer(fps,"fps",1,60);seconds=integer(seconds,"seconds",1,30)
+    def check_cancel():
+        if cancel is not None and cancel():raise DomainError("video cancelled","CANCELLED")
+    check_cancel()
     count=fps*seconds
     if count>360:raise DomainError("video frame budget","RESOURCE_LIMIT")
     if scene.width%2 or scene.height%2:raise DomainError("video dimensions must be even")
@@ -140,14 +144,28 @@ def video(result,scene,target,fps=24,seconds=3):
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         tmp=Path(tmp)
         for i,j in enumerate(indices):
+            check_cancel()
             fig=plot(result,scene,j)
             try:fig.savefig(tmp/f"frame_{i:06d}.png",dpi=100)
             finally:plt.close(fig)
         out=tmp/"video.mp4"
-        subprocess.run([ffmpeg,"-nostdin","-v","error","-framerate",str(fps),"-i",str(tmp/"frame_%06d.png"),"-c:v","libx264","-pix_fmt","yuv420p","-threads","2",str(out)],check=True,timeout=180)
+        args=[ffmpeg,"-nostdin","-v","error","-framerate",str(fps),"-i",str(tmp/"frame_%06d.png"),"-c:v","libx264","-pix_fmt","yuv420p","-threads","2",str(out)]
+        with subprocess.Popen(args) as proc:
+            deadline=time.monotonic()+180
+            try:
+                while proc.poll() is None:
+                    check_cancel()
+                    if time.monotonic()>deadline:raise DomainError("video encoder deadline exceeded","RESOURCE_LIMIT")
+                    time.sleep(.05)
+                if proc.returncode:raise DomainError("video encoder failed","NUMERICAL_FAILURE")
+            finally:
+                if proc.poll() is None:
+                    proc.kill();proc.wait()
+        check_cancel()
         meta=json.loads(subprocess.check_output([probe,"-v","error","-count_frames","-select_streams","v:0","-show_streams","-of","json",str(out)],timeout=30))["streams"][0]
         if int(meta["nb_read_frames"])!=count or meta["codec_name"]!="h264" or meta["width"]!=scene.width or meta["height"]!=scene.height:raise DomainError("video verification failed","NUMERICAL_FAILURE")
         if abs(float(meta["duration"])-count/fps)>1/fps:raise DomainError("duration verification failed","NUMERICAL_FAILURE")
+        check_cancel()
         atomic_write(target,out.read_bytes())
     manifest={"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"fps":fps,"frames":count,"source_indices":indices,"timeline":"sample snap or pedagogical endpoint reveal","probe":meta}
     atomic_write(target.with_suffix(".manifest.json"),json.dumps(manifest,allow_nan=False).encode())
