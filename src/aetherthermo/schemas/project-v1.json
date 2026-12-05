@@ -49,6 +49,39 @@
           "additionalProperties": {
             "type": "string",
             "maxLength": 40
+          },
+          "properties": {
+            "original_state_quantities": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "T",
+                  "p",
+                  "v",
+                  "rho",
+                  "h",
+                  "s",
+                  "Q"
+                ]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
           }
         },
         "sources": {

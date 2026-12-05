@@ -11,3 +11,5 @@
 ## Consolidated closure repairs
 - Scoped run 47544361006: 156 pass, two failures from temporarily inconsistent media keyword across storage/exchange batch. Reconciled in cc634b0; existing tests preserved.
 - Scoped run 47544494855: numeric tests passed; portrait export reached actual PNG output, media filename validation failed because a raw regex had two backslashes before the extension. Corrected literal regex, retained test.
+
+- Scoped run 47545358342: 164 passed, one failed because original display quantity metadata was still restricted to string-only display values. Extend all three embedded/public schemas to allow the exact typed quantity provenance object; retain the regression and all earlier acceptance checks.
