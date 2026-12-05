@@ -113,6 +113,14 @@ def real(fluid,x):
         raise DomainError("backend rejected state: "+str(exc)[:240],code) from exc
     vals["v"]=1/number(vals["rho"],"density",positive=True)
     vals["Q"]=q if math.isfinite(q) and 0<=q<=1 else None
+    vals["vapor_volume_fraction"]=None
+    if vals["Q"] is not None:
+        q=vals["Q"]
+        if q in (0.,1.):vals["vapor_volume_fraction"]=q
+        else:
+            vf=1/PropsSI("Dmass","P",vals["p"],"Q",0.,name)
+            vg=1/PropsSI("Dmass","P",vals["p"],"Q",1.,name)
+            vals["vapor_volume_fraction"]=q*vg/((1-q)*vf+q*vg)
     vals["phase"]=phase
     vals["backend_version"]=CoolProp.__version__
     vals["resolved_pair"]=resolved

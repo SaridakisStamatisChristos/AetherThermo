@@ -16,7 +16,7 @@ from .schema import validate
 
 MAX_BYTES=64_000_000
 NAME=re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,48}$")
-UNITS={"T":"K","p":"Pa","h":"J/kg","u":"J/kg","s":"J/(kg K)","rho":"kg/m3","v":"m3/kg","cp":"J/(kg K)","cv":"J/(kg K)","Q":"1","times":"s","x":"m","edges":"m","heat":"J","storage":"J","boundary_inward_W":"W","temperatures":"K","resistances":"K/W","coordinate":"SI","heat_rate":"W"}
+UNITS={"T":"K","p":"Pa","h":"J/kg","u":"J/kg","s":"J/(kg K)","rho":"kg/m3","v":"m3/kg","cp":"J/(kg K)","cv":"J/(kg K)","Q":"1","times":"s","x":"m","edges":"m","heat":"J","storage":"J","boundary_inward_W":"W","temperatures":"K","resistances":"K/W","coordinate":"SI","heat_rate":"W","T_hot_out":"K","T_cold_out":"K","LMTD":"K","effectiveness":"1","NTU":"1","C_r":"1","heat_in":"J/kg","heat_out":"J/kg","net_work":"J/kg","efficiency":"1","COP":"1","flux":"W/m2","heat_flux":"W/m2"}
 
 def encode_arrays(arrays):
     out={};metadata={};total=0
@@ -74,13 +74,17 @@ def arrays_from_result(result):
         for n in ("T","p","h","u","s","rho","v","cp","cv","Q"):
             data=[r["state"].get(n) if r["valid"] else None for r in group]
             out[prefix+n]=([0. if x is None else x for x in data],[x is not None for x in data],UNITS[n])
-        add(prefix+"coordinate",[r["coordinate"] for r in group])
+        axis=result["input"]["parameters"].get("axis")
+        coordinate_unit=UNITS.get(axis,"K" if kind=="saturation" else "1")
+        add(prefix+"coordinate",[r["coordinate"] for r in group],coordinate_unit)
     if kind=="sweep" and "rows" in v:rows(v["rows"])
     elif kind=="saturation" and "liquid" in v:
         rows(v["liquid"]["rows"],"liquid_");rows(v["vapor"]["rows"],"vapor_")
     elif "states" in v or kind=="state" or kind=="steady_component" and "inlet" in v:
         states=v.get("states",[v] if kind=="state" else [v["inlet"],v["outlet"]] if kind=="steady_component" else [])
         rows([{"coordinate":i+1,"valid":True,"state":s} for i,s in enumerate(states)])
+        for n in ("heat_in","heat_out","net_work","efficiency","COP"):
+            if type(v.get(n)) in (int,float):add(n,[v[n]],UNITS[n])
     else:
         for n in ("times","T","x","edges","heat","storage","boundary_inward_W","temperatures","resistances"):
             if n in v:
@@ -88,7 +92,7 @@ def arrays_from_result(result):
                 else:add(n,v[n])
     if not out and v:
         for n,x in v.items():
-            if type(x) in (float,int):add(n,[x])
+            if type(x) in (float,int) and n in UNITS:add(n,[x],UNITS[n])
     return out
 
 def csv_from_arrays(arrays):

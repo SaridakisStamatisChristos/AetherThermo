@@ -199,3 +199,33 @@ def test_if97_backward_consistent_forward_regression():
 def test_adiabatic_entropy_balance():
     assert closed_balance(0,0,0,2)["entropy_generation"]==2
     assert closed_balance(0,0,0,-2)["entropy_status"]=="SECOND_LAW_VIOLATION"
+
+# IAPWS R7-97(2012), p.32 Table 33. These inputs are converted
+# from the published rho,T coordinates to the provider's p,T pair.
+# The supplementary backward volume correlation is not the fundamental
+# equation's exact inversion; the separate 1e-4 reference envelope
+# accounts for its published approximation away from the critical locus.
+@pytest.mark.parametrize("T,p,rho,h,s",[
+ (650.,25.5837018e6,500.,1863.43019,4.05427273),
+ (650.,22.2930643e6,200.,2375.12401,4.85438792),
+ (750.,78.3095639e6,500.,2258.68845,4.46971906)])
+def test_iapws_region3_table33(T,p,rho,h,s):
+    a=state(W,T=T,p=p)
+    assert a["rho"]==pytest.approx(rho,rel=1e-4)
+    assert a["h"]==pytest.approx(h*1000,rel=1e-4)
+    assert a["s"]==pytest.approx(s*1000,rel=1e-4)
+
+@pytest.mark.parametrize("backend",["IF97","HEOS"])
+def test_saturation_clapeyron_and_ambiguity(backend):
+    f=FluidSpec("Water",backend,reference_id="provider-default")
+    T=400.
+    a=state(f,T=T,Q=0.);b=state(f,T=T,Q=1.)
+    slope=(state(f,T=T+.01,Q=0.)["p"]-state(f,T=T-.01,Q=0.)["p"])/.02
+    assert slope==pytest.approx((b["h"]-a["h"])/(T*(b["v"]-a["v"])),rel=1e-3)
+    mid=state(f,T=T,Q=.5)
+    assert mid["vapor_volume_fraction"]==pytest.approx(b["v"]/(a["v"]+b["v"]),rel=1e-6)
+    with pytest.raises(DomainError) as err:state(f,T=T,p=a["p"])
+    assert err.value.code=="AMBIGUOUS_PHASE"
+    for q in (-.01,1.01):
+        with pytest.raises(DomainError):state(f,T=T,Q=q)
+    with pytest.raises(DomainError):state(f,T=647.096,Q=.5)
