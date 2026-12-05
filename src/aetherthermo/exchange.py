@@ -1,0 +1,161 @@
+"""Bounded portable array and table formats; explicit validity masks and units."""
+import csv
+import hashlib
+import io
+import math
+import os
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import zipfile
+import numpy as np
+from .contracts import DomainError,canonical,digest
+from .storage import atomic_write,contained,read_json
+from .schema import validate
+
+MAX_BYTES=64_000_000
+NAME=re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,48}$")
+UNITS={"T":"K","p":"Pa","h":"J/kg","u":"J/kg","s":"J/(kg K)","rho":"kg/m3","v":"m3/kg","cp":"J/(kg K)","cv":"J/(kg K)","Q":"1","times":"s","x":"m","edges":"m","heat":"J","storage":"J","boundary_inward_W":"W","temperatures":"K","resistances":"K/W","coordinate":"SI","heat_rate":"W"}
+
+def encode_arrays(arrays):
+    out={};metadata={};total=0
+    for name,pair in arrays.items():
+        if not NAME.fullmatch(name) or name.endswith("__valid"):raise DomainError("invalid array name")
+        values,mask,unit=pair
+        a=np.asarray(values);m=np.asarray(mask)
+        if a.dtype.kind not in "iuf" or m.dtype.kind!="b" or a.shape!=m.shape or a.ndim>3 or not a.size:raise DomainError("invalid numeric array/mask")
+        total+=a.size*9
+        if total>MAX_BYTES:raise DomainError("array byte budget","RESOURCE_LIMIT")
+        a=np.asarray(a,dtype="<f8")
+        if not np.all(np.isfinite(a)) or np.any(a[~m]!=0):raise DomainError("nonfinite or noncanonical masked value")
+        out[name]=a;out[name+"__valid"]=m
+        metadata[name]={"shape":list(a.shape),"dtype":"float64","units":unit,"mask":name+"__valid"}
+    if not out:raise DomainError("no numeric arrays")
+    stream=io.BytesIO();np.savez(stream,**out)
+    if stream.tell()>MAX_BYTES:raise DomainError("array archive budget","RESOURCE_LIMIT")
+    return stream.getvalue(),metadata
+
+def decode_arrays(path):
+    path=Path(path)
+    if path.stat().st_size>MAX_BYTES:raise DomainError("archive size limit","RESOURCE_LIMIT")
+    try:
+        with zipfile.ZipFile(path) as z:
+            infos=z.infolist();names=[x.filename for x in infos]
+            if len(names)!=len(set(names)) or len(names)>100 or sum(x.file_size for x in infos)>MAX_BYTES:raise DomainError("archive member budget")
+            for item in infos:
+                if not item.filename.endswith(".npy") or not NAME.fullmatch(item.filename[:-4]):raise DomainError("invalid archive member")
+                # Inspect shape/dtype before allowing NumPy to allocate.
+                with z.open(item) as s:
+                    ver=np.lib.format.read_magic(s)
+                    if ver==(1,0):shape,order,dtype=np.lib.format.read_array_header_1_0(s,max_header_size=10000)
+                    elif ver==(2,0):shape,order,dtype=np.lib.format.read_array_header_2_0(s,max_header_size=10000)
+                    else:raise DomainError("unsupported array header")
+                    if dtype.kind not in "fb" or (dtype.kind=="f" and dtype.itemsize!=8) or len(shape)>3 or math.prod(shape)*dtype.itemsize!=item.file_size-s.tell():raise DomainError("invalid array header")
+        with np.load(path,allow_pickle=False) as data:
+            names=set(data.files);out={}
+            for n in names:
+                if n.endswith("__valid"):continue
+                if n+"__valid" not in names:raise DomainError("missing validity mask")
+                a=data[n];m=data[n+"__valid"]
+                if a.dtype.kind!="f" or m.dtype.kind!="b" or a.shape!=m.shape or not np.all(np.isfinite(a)) or np.any(a[~m]!=0):raise DomainError("invalid array payload")
+                out[n]=(a,m)
+            if set(names)!={k for n in out for k in (n,n+"__valid")}:raise DomainError("orphan array mask")
+            return out
+    except (ValueError,OSError,zipfile.BadZipFile,EOFError) as exc:
+        if isinstance(exc,DomainError):raise
+        raise DomainError("invalid numeric archive") from exc
+
+def arrays_from_result(result):
+    v=result.get("values") or {};kind=result["model_id"];out={}
+    def add(n,data,unit=None):
+        a=np.asarray(data,dtype=float);out[n]=(a,np.ones(a.shape,dtype=bool),unit or UNITS.get(n,"1"))
+    def rows(group,prefix=""):
+        for n in ("T","p","h","u","s","rho","v","cp","cv","Q"):
+            data=[r["state"].get(n) if r["valid"] else None for r in group]
+            out[prefix+n]=([0. if x is None else x for x in data],[x is not None for x in data],UNITS[n])
+        add(prefix+"coordinate",[r["coordinate"] for r in group])
+    if kind=="sweep" and "rows" in v:rows(v["rows"])
+    elif kind=="saturation" and "liquid" in v:
+        rows(v["liquid"]["rows"],"liquid_");rows(v["vapor"]["rows"],"vapor_")
+    elif "states" in v or kind=="state" or kind=="steady_component" and "inlet" in v:
+        states=v.get("states",[v] if kind=="state" else [v["inlet"],v["outlet"]] if kind=="steady_component" else [])
+        rows([{"coordinate":i+1,"valid":True,"state":s} for i,s in enumerate(states)])
+    else:
+        for n in ("times","T","x","edges","heat","storage","boundary_inward_W","temperatures","resistances"):
+            if n in v:
+                if n=="temperatures" and any(x is None for x in v[n]):out[n]=([0. if x is None else x for x in v[n]],[x is not None for x in v[n]],"K")
+                else:add(n,v[n])
+    if not out and v:
+        for n,x in v.items():
+            if type(x) in (float,int):add(n,[x])
+    return out
+
+def csv_from_arrays(arrays):
+    # Long form is unambiguous across arrays of differing shape.
+    s=io.StringIO(newline="");w=csv.writer(s,lineterminator="\n")
+    w.writerow(["quantity","index","value","valid","units"])
+    for n,(data,mask,unit) in arrays.items():
+        a=np.asarray(data,dtype=float);m=np.asarray(mask)
+        for idx in np.ndindex(a.shape):
+            w.writerow([n,":".join(map(str,idx)),format(a[idx],".17g") if m[idx] else "",int(m[idx]),unit])
+    return s.getvalue().encode("utf-8")
+
+def export_result(result,target,*,format="bundle"):
+    validate("result",result)
+    target=Path(target)
+    arrays=arrays_from_result(result)
+    if format=="json":
+        atomic_write(target,canonical(result));return {"sha256":digest(result)}
+    if format in ("csv","npz"):
+        if not arrays:raise DomainError("no computed data")
+        data,meta=encode_arrays(arrays)
+        raw=data if format=="npz" else csv_from_arrays(arrays)
+        atomic_write(target,raw)
+        return {"sha256":hashlib.sha256(raw).hexdigest(),"arrays":meta,"input_sha256":result["input_sha256"]}
+    if format!="bundle":raise DomainError("unsupported export format")
+    if target.exists():raise FileExistsError(target)
+    target.parent.mkdir(parents=True,exist_ok=True)
+    stage=Path(tempfile.mkdtemp(prefix=".thermo-bundle-",dir=target.parent))
+    try:
+        files={"result.json":canonical(result)}
+        metadata={}
+        if arrays:
+            files["arrays.npz"],metadata=encode_arrays(arrays)
+            files["table.csv"]=csv_from_arrays(arrays)
+        hashes={}
+        for name,data in files.items():
+            if len(data)>MAX_BYTES:raise DomainError("artifact budget","RESOURCE_LIMIT")
+            atomic_write(stage/name,data);hashes[name]=hashlib.sha256(data).hexdigest()
+        manifest={"schema_version":"1.0","format":"aetherthermo.exchange","files":hashes,"arrays":metadata,"input_sha256":result["input_sha256"],"model_id":result["model_id"],"native_adapters":"unverified"}
+        atomic_write(stage/"manifest.json",canonical(manifest))
+        if target.exists():raise FileExistsError(target)
+        os.rename(stage,target)
+        return manifest
+    finally:
+        if stage.exists():shutil.rmtree(stage)
+
+def verify_result(root):
+    m=read_json(contained(root,"manifest.json"))
+    names=set(m.get("files",{}))
+    if m.get("schema_version")!="1.0" or m.get("format")!="aetherthermo.exchange" or names not in ({"result.json"},{"result.json","arrays.npz","table.csv"}):raise DomainError("invalid bundle schema")
+    for name,expected in m["files"].items():
+        p=contained(root,name)
+        if p.stat().st_size>MAX_BYTES or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:raise DomainError("artifact hash mismatch")
+    result=validate("result",read_json(contained(root,"result.json")))
+    if digest(result["input"])!=m["input_sha256"] or result["input_sha256"]!=m["input_sha256"] or result["model_id"]!=m["model_id"]:raise DomainError("input identity mismatch")
+    if "arrays.npz" in names:
+        found=decode_arrays(contained(root,"arrays.npz"));expected=arrays_from_result(result)
+        if set(found)!=set(expected):raise DomainError("array inventory differs")
+        for n,(a,mask) in found.items():
+            v,mk,unit=expected[n]
+            if not np.array_equal(a,v) or not np.array_equal(mask,mk):raise DomainError("array values differ from canonical result")
+            md=m["arrays"][n]
+            if md["units"]!=unit or md["shape"]!=list(a.shape) or md["dtype"]!="float64" or md["mask"]!=n+"__valid":raise DomainError("array metadata mismatch")
+        if contained(root,"table.csv").read_bytes()!=csv_from_arrays(expected):raise DomainError("table differs from canonical result")
+    return result
+
+def neutral_exchange(result,consumer):
+    if consumer not in ("Grid","MathStudio","Scholar","Physics","Fluid"):raise DomainError("unknown consumer")
+    validate("result",result)
+    return {"schema_version":"1.0","consumer":consumer,"native_adapter":"unverified","result":result,"result_sha256":digest(result)}

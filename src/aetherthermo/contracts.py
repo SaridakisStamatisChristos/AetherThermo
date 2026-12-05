@@ -32,8 +32,8 @@ def canonical(x):
 def digest(x):
     return hashlib.sha256(canonical(x)).hexdigest()
 
-def strict_loads(data):
-    if len(data) > 8_000_000:
+def strict_loads(data,max_bytes=8_000_000):
+    if len(data) > max_bytes:
         raise DomainError("JSON size limit", "RESOURCE_LIMIT")
     def pairs(items):
         out = {}

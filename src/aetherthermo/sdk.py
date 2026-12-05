@@ -38,6 +38,8 @@ class Experiment:
         if self.kind not in REGISTRY: raise DomainError("unknown experiment kind","UNSUPPORTED_MODEL")
         if not isinstance(self.title,str) or not 1<=len(self.title)<=200: raise DomainError("invalid title")
         if not isinstance(self.parameters,Mapping) or not isinstance(self.display,Mapping): raise DomainError("expected objects")
+        from .schema import validate
+        validate("experiment",self.to_dict())
         p=thaw(self.parameters)
         try:
             inspect.signature(REGISTRY[self.kind]).bind(**p)
@@ -71,9 +73,9 @@ def dome_query(T_K,fluid):
 def process_query(T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None,fluid=None):
     return closed_process(fluid_spec(fluid),T,p,ratio,kind,n,mass,T2)
 
-def component_query(pair,p_out,kind,eta=1.,T_out=None,fluid=None):
+def component_query(pair,p_out,kind,eta=1.,T_out=None,fluid=None,Q_out=None,h_out=None,mass_flow=None,boundary_T=None):
     f=fluid_spec(fluid)
-    return component(f,state(f,**pair),p_out,kind,eta,T_out)
+    return component(f,state(f,**pair),p_out,kind,eta,T_out,Q_out=Q_out,h_out=h_out,mass_flow=mass_flow,boundary_T=boundary_T)
 
 def otto_query(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=None):
     return otto(T1,p1,compression_ratio,T3,fluid_spec(fluid))

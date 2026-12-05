@@ -11,7 +11,10 @@ def resistance(T_left,T_right,layers,area=1.,geometry="plane",length=1.,h_left=N
     if not 1<=len(layers)<=1000: raise DomainError("layer count")
     if geometry not in ("plane","cylinder"): raise DomainError("unknown geometry")
     R=[]
-    if h_left is not None: R.append(1/(number(h_left,"h_left",positive=True)*a))
+    for h in (h_left,h_right):
+        if h is not None:number(h,"convection coefficient",nonnegative=True)
+    insulated_left=h_left==0;insulated_right=h_right==0
+    if h_left is not None and not insulated_left: R.append(1/(h_left*a))
     previous=None
     for layer in layers:
         k=number(layer["k"],"k",positive=True)
@@ -21,12 +24,15 @@ def resistance(T_left,T_right,layers,area=1.,geometry="plane",length=1.,h_left=N
             if ro<=ri or (previous is not None and ri!=previous): raise DomainError("invalid radial layer")
             R.append(math.log1p((ro-ri)/ri)/(2*math.pi*k*number(length,"length",positive=True)));previous=ro
         if "contact" in layer: R.append(number(layer["contact"],"contact K/W",nonnegative=True))
-    if h_right is not None: R.append(1/(number(h_right,"h_right",positive=True)*a))
+    if h_right is not None and not insulated_right:R.append(1/(h_right*a))
+    if insulated_left or insulated_right:
+        T=None if insulated_left and insulated_right else T_right if insulated_left else T_left
+        return dict(resistances=R,temperatures=[T]*(len(R)+1),heat_rate=0.,insulated=True,warnings=["Insulated boundary; internal temperature undefined if both boundaries insulated"],residuals=[])
     q=(T_left-T_right)/math.fsum(R)
     temperatures=[T_left]+[T_left-q*math.fsum(R[:i+1]) for i in range(len(R))]
     return dict(resistances=R,temperatures=temperatures,heat_rate=q,residuals=[residual("boundary T",[temperatures[-1],-T_right],"K")])
 
-def lumped(m,cp,h,A,T0,T_inf,times,Qgen=0.,Lc=None,k=None):
+def lumped(m,cp,h,A,T0,T_inf,times,Qgen=0.,Lc=None,k=None,acknowledge_biot=False):
     C=number(m,"m",positive=True)*number(cp,"cp",positive=True)
     G=number(h,"h",nonnegative=True)*number(A,"A",nonnegative=True)
     T0=number(T0,"T0",positive=True);T_inf=number(T_inf,"ambient",positive=True)
@@ -35,14 +41,20 @@ def lumped(m,cp,h,A,T0,T_inf,times,Qgen=0.,Lc=None,k=None):
     t=np.array([number(x,"time",nonnegative=True) for x in times])
     if np.any(np.diff(t)<=0): raise DomainError("times must strictly increase")
     if G:
-        eq=T_inf+Qgen/G
-        T=T0+(eq-T0)*(-np.expm1(-G*t/C))
-        heat=-G*((eq-T_inf)*t+(T0-eq)*(-np.expm1(-G*t/C))*C/G)+Qgen*t
+        # Avoid Qgen/G overflow and cancellation for small conductance.
+        z=G*t/C
+        phi=np.ones_like(z)
+        np.divide(-np.expm1(-z),z,out=phi,where=z!=0)
+        rate=(Qgen-G*(T0-T_inf))/C
+        T=T0+rate*t*phi
+        # Independent analytic integral of net heat input.
+        heat=(Qgen-G*(T0-T_inf))*t*phi
     else:
         T=T0+Qgen*t/C;heat=Qgen*t
     if not np.all(np.isfinite(T)&(T>0)): raise DomainError("invalid absolute temperature","OUT_OF_DOMAIN")
     storage=C*(T-T0)
     bi=None if Lc is None or k is None else h*number(Lc,"Lc",positive=True)/number(k,"k",positive=True)
+    if bi is not None and bi>.1 and not acknowledge_biot:raise DomainError("Bi > 0.1: acknowledge lumped-model limitation","NOT_QUALIFIED")
     checks=[residual("lumped energy",[float(q),-float(u)],"J") for q,u in zip(heat,storage)]
     return dict(times=t.tolist(),T=T.tolist(),heat=heat.tolist(),storage=storage.tolist(),tau=C/G if G else None,Bi=bi,warnings=["Bi > 0.1: lumped assumption questionable"] if bi is not None and bi>.1 else [],residuals=checks)
 
@@ -66,7 +78,7 @@ def exchanger(C_h,C_c,UA,T_h,T_c,configuration="counterflow"):
     checks=[residual("hot duty",[q,-ch*(th-ho)],"W"),residual("cold duty",[q,-cc*(co-tc)],"W")]
     if lm is not None: checks.append(residual("UA LMTD",[q,-ua*lm],"W"))
     if not 0<=e<=1 or min(d1,d2)<0: raise DomainError("invalid exchanger result","NOT_QUALIFIED")
-    return dict(effectiveness=e,NTU=ntu,heat_rate=q,T_hot_out=ho,T_cold_out=co,terminal_differences=[d1,d2],LMTD=lm,residuals=checks,configuration=configuration)
+    return dict(effectiveness=e if th!=tc else None,model_effectiveness=e,NTU=ntu,heat_rate=q,T_hot_out=ho,T_cold_out=co,terminal_differences=[d1,d2],LMTD=lm,residuals=checks,configuration=configuration)
 
 def slab(L,A,N,k,rho,cp,initial,left,right,dt,times,method="backward",source=0.,auto=False):
     L=number(L,"L",positive=True);A=number(A,"A",positive=True);N=integer(N,"N",1,2000)

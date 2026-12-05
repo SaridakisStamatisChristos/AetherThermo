@@ -7,7 +7,7 @@ name = "aetherthermo"
 version = "0.1.0"
 description = "Local thermodynamics and heat transfer laboratory"
 requires-python = ">=3.11,<3.13"
-dependencies = ["numpy==2.2.6", "scipy==1.15.3", "CoolProp==7.1.0"]
+dependencies = ["numpy==2.2.6", "scipy==1.15.3", "CoolProp==7.1.0", "jsonschema==4.24.0"]
 
 [project.optional-dependencies]
 studio = ["matplotlib==3.10.3", "fastapi==0.115.12", "uvicorn==0.34.3"]
@@ -20,7 +20,7 @@ aetherthermo = "aetherthermo.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-aetherthermo = ["static/*"]
+aetherthermo = ["static/*", "schemas/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

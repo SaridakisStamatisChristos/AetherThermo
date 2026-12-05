@@ -44,13 +44,14 @@ def closed_process(fluid,T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None):
     q=0. if kind=="adiabatic" else du+w
     return dict(states=[a,b],path=path,heat=q,work=w,delta_u=du,delta_s=ds,balance=closed_balance(du,q,w,ds),basis="J",assumption="quasi-static ideal gas")
 
-def component(fluid, inlet, p_out, kind, eta=1.,T_out=None):
+def component(fluid, inlet, p_out, kind, eta=1.,T_out=None,*,Q_out=None,h_out=None,mass_flow=None,boundary_T=None):
     p_out=number(p_out,"outlet p",positive=True)
     verified=state(fluid,**inlet["pair"])
     compatible(inlet,verified)
     for key in ("T","p","h","u","s","v","rho"):
         if not math.isclose(inlet[key],verified[key],rel_tol=1e-9,abs_tol=1e-7):raise DomainError("inlet differs from canonical state")
-    h=inlet["h"]; p=inlet["p"]
+    h=inlet["h"]; p=inlet["p"]; iso=None
+    if kind not in ("heater","cooler") and any(x is not None for x in (T_out,Q_out,h_out)):raise DomainError("outlet pair not admitted for this component")
     if kind in ("turbine","compressor","pump"):
         eta=number(eta,"eta",positive=True)
         if eta>1 or (kind=="turbine" and p_out>=p) or (kind!="turbine" and p_out<=p):
@@ -67,10 +68,18 @@ def component(fluid, inlet, p_out, kind, eta=1.,T_out=None):
         out=state(fluid,p=p_out,h=h); q=w=0.
     elif kind in ("heater","cooler"):
         if p_out!=p: raise DomainError("heater/cooler requires constant pressure")
-        out=state(fluid,p=p,T=number(T_out,"T_out",positive=True)); q=out["h"]-h; w=0.
-        if (kind=="heater" and q<=0) or (kind=="cooler" and q>=0): raise DomainError("wrong heat direction")
+        targets=[(k,v) for k,v in (("T",T_out),("Q",Q_out),("h",h_out)) if v is not None]
+        if len(targets)!=1:raise DomainError("one heater/cooler outlet property required")
+        out=state(fluid,p=p,**dict(targets)); q=out["h"]-h; w=0.
+        if (kind=="heater" and q<0) or (kind=="cooler" and q>0): raise DomainError("wrong heat direction")
     else: raise DomainError("unsupported component")
-    check=steady_balance([(1.,inlet)],[(1.,out)],q,w)
+    if kind=="pump" and out["phase"]!="liquid" and out["Q"]!=0:raise DomainError("pump outlet must remain liquid")
+    if kind=="compressor" and out["phase"] not in ("gas","supercritical_gas","supercritical","ideal_gas_model") and out["Q"]!=1:raise DomainError("compressor outlet must remain vapor")
+    check=steady_balance([(1.,inlet)],[(1.,out)],q,w,boundary_T)
     if not check["energy"]["passed"] or check["entropy_status"]=="SECOND_LAW_VIOLATION":
         raise DomainError("component balance failed","NOT_QUALIFIED")
-    return dict(kind=kind,inlet=inlet,outlet=out,heat=q,work=w,balance=check,basis="J/kg",path_type="schematic")
+    rates=None
+    if mass_flow is not None:
+        m=number(mass_flow,"mass flow",positive=True)
+        rates={"mass_flow_kg_s":m,"heat_W":m*q,"work_W":m*w,"balance":steady_balance([(m,inlet)],[(m,out)],m*q,m*w,boundary_T)}
+    return dict(kind=kind,inlet=inlet,outlet=out,isentropic_outlet=iso,heat=q,work=w,balance=check,basis="J/kg",path_type="schematic",rates=rates)

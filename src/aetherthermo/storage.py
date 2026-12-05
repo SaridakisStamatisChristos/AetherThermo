@@ -19,8 +19,8 @@ def atomic_write(path,data):
 
 def read_json(path):
     path=Path(path)
-    if path.stat().st_size>8_000_000:raise DomainError("JSON too large","RESOURCE_LIMIT")
-    return strict_loads(path.read_bytes())
+    if path.stat().st_size>48_000_000:raise DomainError("JSON too large","RESOURCE_LIMIT")
+    return strict_loads(path.read_bytes(),max_bytes=48_000_000)
 
 @contextmanager
 def lock(path):
@@ -49,7 +49,8 @@ def load_project(path):
     path=Path(path)
     data=read_json(path/"project.json" if path.is_dir() else path)
     if "experiment" in data:
-        if data.get("schema_version")!="1.0":raise DomainError("unsupported project schema")
+        from .schema import validate
+        validate("project",data)
         data=data["experiment"]
     return Experiment.from_dict(data)
 
@@ -63,24 +64,9 @@ def contained(root,name):
     return candidate
 
 def export_bundle(result,target,*,format="bundle"):
-    target=Path(target)
-    if format=="json":
-        atomic_write(target,canonical(result));return {"sha256":digest(result)}
-    if format!="bundle":raise DomainError("unsupported export format")
-    target.mkdir(parents=True,exist_ok=False)
-    data=canonical(result)
-    atomic_write(target/"result.json",data)
-    manifest={"schema_version":"1.0","format":"aetherthermo.exchange","files":{"result.json":hashlib.sha256(data).hexdigest()},
-              "input_sha256":result["input_sha256"],"model_id":result["model_id"]}
-    atomic_write(target/"manifest.json",canonical(manifest))
-    return manifest
+    from .exchange import export_result
+    return export_result(result,target,format=format)
 
 def verify_bundle(root):
-    m=read_json(contained(root,"manifest.json"))
-    if m.get("schema_version")!="1.0" or m.get("format")!="aetherthermo.exchange" or set(m.get("files",{}))!={"result.json"}:raise DomainError("invalid bundle schema")
-    for name,expected in m["files"].items():
-        p=contained(root,name)
-        if p.stat().st_size>8_000_000 or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:raise DomainError("artifact hash mismatch")
-    result=read_json(contained(root,"result.json"))
-    if digest(result["input"])!=m["input_sha256"] or result["input_sha256"]!=m["input_sha256"]:raise DomainError("input identity mismatch")
-    return result
+    from .exchange import verify_result
+    return verify_result(root)
