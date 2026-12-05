@@ -44,6 +44,8 @@ def test_api_security_and_actual_run(tmp_path):
         assert job["state"]=="completed",job
         result=c.get("/api/v1/runs/"+j["run_id"]).json()
         assert result["qualified"]
+        assert result["run_id"]==j["run_id"]
+        assert c.get("/api/v1/projects/p/runs").json()[0]["run_id"]==j["run_id"]
         assert result["input_sha256"]==run_experiment(template("otto"))["input_sha256"]
 
 def test_cpu_render_and_video(tmp_path):

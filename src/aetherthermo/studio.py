@@ -1,6 +1,8 @@
 """Local-only API and spawn-safe bounded jobs. No remote or executable imports."""
 import hashlib
 import multiprocessing as mp
+from multiprocessing.connection import wait
+import os
 from pathlib import Path
 import re
 import secrets
@@ -16,8 +18,10 @@ from .examples import TEMPLATES,template
 from .storage import save_project,read_json,atomic_write,contained
 from .render import SceneSpec
 
-def child_run(exp, path):
+def child_run(exp, path, rid, pid, revision):
     result=run_experiment(exp)
+    result['run_id']=rid
+    result['project']={'id':pid,'revision':revision}
     atomic_write(path,canonical(result))
 
 def child_render(result_path,scene,path,fmt,fps,seconds):
@@ -53,7 +57,7 @@ class JobManager:
     def monitor(self,jid):
         with self.lock:j=self.jobs[jid]
         p=j["process"]
-        p.join(self.timeout)
+        wait([p.sentinel],timeout=self.timeout)
         with self.lock:
             if j["state"]=="running":
                 if p.is_alive():
@@ -163,12 +167,24 @@ def create_app(workspace="workspace",port=8772):
         d=await body(req);p=project(pid)
         if d.get("revision")!=p["revision"]:raise DomainError("stale revision","CONFLICT")
         exp=Experiment.from_dict(p["experiment"]).to_dict();rid=uuid.uuid4().hex
-        jid=jobs.start(child_run,lambda stage:(exp,str(stage)),run_path(rid),"run")
+        jid=jobs.start(child_run,lambda stage:(exp,str(stage),rid,pid,p['revision']),run_path(rid),"run")
         return {"job_id":jid,"run_id":rid,"revision":p["revision"]}
     @app.get("/api/v1/jobs/{jid}")
     def status(jid:str):return jobs.status(jid)
     @app.post("/api/v1/jobs/{jid}/cancel")
     def cancel(jid:str):return jobs.cancel(jid)
+    @app.get("/api/v1/projects/{pid}/runs")
+    def history(pid:str):
+        project(pid)
+        folder=contained(root,"runs")
+        rows=[]
+        if folder.is_dir():
+            for path in sorted(folder.glob("*.json"),key=lambda x:x.stat().st_mtime,reverse=True)[:256]:
+                if path.is_symlink():continue
+                value=read_json(path)
+                origin=value.get("project",{})
+                if origin.get("id")==pid:rows.append({"run_id":value["run_id"],"revision":origin["revision"],"status":value["status"]})
+        return list(reversed(rows))
     @app.get("/api/v1/runs/{rid}")
     def run(rid:str):return get(run_path(rid))
     @app.get("/api/v1/compare/{a}/{b}")
