@@ -1,7 +1,7 @@
 """Ideal gas and explicit CoolProp backends; mass basis, SI only."""
 from dataclasses import asdict
 import math
-from .contracts import DomainError, FluidSpec, StateRequest, number, residual, NumericalPolicy
+from .contracts import DomainError, FluidSpec, StateRequest, number, residual, NumericalPolicy, checkpoint
 
 IDEAL_PAIRS = (("T","p"),("T","v"),("T","rho"),("p","v"),("p","h"),("p","s"))
 REAL_PAIRS = (("T","p"),("p","h"),("p","s"),("T","rho"),("p","Q"),("T","Q"))
@@ -122,6 +122,8 @@ def real(fluid,x):
             vg=1/PropsSI("Dmass","P",vals["p"],"Q",1.,name)
             vals["vapor_volume_fraction"]=q*vg/((1-q)*vf+q*vg)
     vals["phase"]=phase
+    vals["formulation"]="IAPWS-IF97" if fluid.backend=="IF97" else "CoolProp HEOS pure-fluid EOS"
+    vals["region"]=None  # backend API does not expose a reliable IF97 region number
     vals["backend_version"]=CoolProp.__version__
     vals["resolved_pair"]=resolved
     vals["inversion"]=inversion
@@ -159,14 +161,18 @@ def state(fluid, **pair):
     return evaluate_state(StateRequest(fluid,tuple(pair.items())))
 
 def sweep(fluid, fixed, axis, values):
-    if len(values)>10001 or axis in fixed or len(fixed)!=1:
+    if not 1<=len(values)<=10001 or axis in fixed or len(fixed)!=1:
         raise DomainError("invalid sweep size or axis","RESOURCE_LIMIT")
     rows=[]
     for val in values:
+        checkpoint()
         try: rows.append(dict(coordinate=val,valid=True,state=state(fluid,**fixed,**{axis:val})))
         except DomainError as exc: rows.append(dict(coordinate=val,valid=False,status=exc.code,message=str(exc),state=None))
     return dict(rows=rows,status="VALID" if all(r["valid"] for r in rows) else "PARTIAL_DOMAIN")
 
 def saturation_curve(fluid, T_K, *, policy=None):
     if fluid.backend=="ideal": raise DomainError("ideal gas has no saturation","UNSUPPORTED_MODEL")
-    return dict(liquid=sweep(fluid,{"Q":0},"T",T_K),vapor=sweep(fluid,{"Q":1},"T",T_K))
+    from .contracts import ACTIVE_POLICY
+    token=ACTIVE_POLICY.set(policy if policy is not None else ACTIVE_POLICY.get())
+    try:return dict(liquid=sweep(fluid,{"Q":0},"T",T_K),vapor=sweep(fluid,{"Q":1},"T",T_K))
+    finally:ACTIVE_POLICY.reset(token)

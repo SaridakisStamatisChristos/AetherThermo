@@ -3,34 +3,40 @@ import math
 import numpy as np
 from scipy.sparse import diags
 from scipy.sparse.linalg import factorized
-from .contracts import DomainError, number, integer, residual
+from .contracts import DomainError, number, integer, residual, checkpoint
 
 def resistance(T_left,T_right,layers,area=1.,geometry="plane",length=1.,h_left=None,h_right=None):
     a=number(area,"area",positive=True)
     number(T_left,"left T",positive=True);number(T_right,"right T",positive=True)
     if not 1<=len(layers)<=1000: raise DomainError("layer count")
     if geometry not in ("plane","cylinder"): raise DomainError("unknown geometry")
-    R=[]
+    R=[];areas=[];labels=[]
+    if geometry=="cylinder":
+        length=number(length,"length",positive=True)
+        a_left=2*math.pi*number(layers[0]["ri"],"ri",positive=True)*length
+        a_right=2*math.pi*number(layers[-1]["ro"],"ro",positive=True)*length
+    else:a_left=a_right=a
     for h in (h_left,h_right):
         if h is not None:number(h,"convection coefficient",nonnegative=True)
     insulated_left=h_left==0;insulated_right=h_right==0
-    if h_left is not None and not insulated_left: R.append(1/(h_left*a))
+    if h_left is not None and not insulated_left: R.append(1/(h_left*a_left));labels.append("left film");areas.append([a_left,a_left])
     previous=None
     for layer in layers:
         k=number(layer["k"],"k",positive=True)
-        if geometry=="plane": R.append(number(layer["L"],"L",positive=True)/(k*a))
+        if geometry=="plane": R.append(number(layer["L"],"L",positive=True)/(k*a));areas.append([a,a])
         else:
             ri=number(layer["ri"],"ri",positive=True); ro=number(layer["ro"],"ro",positive=True)
             if ro<=ri or (previous is not None and ri!=previous): raise DomainError("invalid radial layer")
-            R.append(math.log1p((ro-ri)/ri)/(2*math.pi*k*number(length,"length",positive=True)));previous=ro
-        if "contact" in layer: R.append(number(layer["contact"],"contact K/W",nonnegative=True))
-    if h_right is not None and not insulated_right:R.append(1/(h_right*a))
+            R.append(math.log1p((ro-ri)/ri)/(2*math.pi*k*number(length,"length",positive=True)));previous=ro;areas.append([2*math.pi*ri*length,2*math.pi*ro*length])
+        labels.append("layer "+str(len(labels)+1))
+        if "contact" in layer: R.append(number(layer["contact"],"contact K/W",nonnegative=True));labels.append("contact");areas.append([areas[-1][1]]*2)
+    if h_right is not None and not insulated_right:R.append(1/(h_right*a_right));labels.append("right film");areas.append([a_right,a_right])
     if insulated_left or insulated_right:
         T=None if insulated_left and insulated_right else T_right if insulated_left else T_left
-        return dict(resistances=R,temperatures=[T]*(len(R)+1),heat_rate=0.,insulated=True,warnings=["Insulated boundary; internal temperature undefined if both boundaries insulated"],residuals=[])
+        return dict(resistances=R,temperatures=[T]*(len(R)+1),heat_rate=0.,heat_flux=[[0.,0.] for _ in areas],resistance_labels=labels,insulated=True,warnings=["Insulated boundary; internal temperature undefined if both boundaries insulated"],residuals=[])
     q=(T_left-T_right)/math.fsum(R)
     temperatures=[T_left]+[T_left-q*math.fsum(R[:i+1]) for i in range(len(R))]
-    return dict(resistances=R,temperatures=temperatures,heat_rate=q,residuals=[residual("boundary T",[temperatures[-1],-T_right],"K")])
+    return dict(resistances=R,temperatures=temperatures,heat_rate=q,heat_flux=[[q/x for x in pair] for pair in areas],resistance_labels=labels,residuals=[residual("boundary T",[temperatures[-1],-T_right],"K")])
 
 def lumped(m,cp,h,A,T0,T_inf,times,Qgen=0.,Lc=None,k=None,acknowledge_biot=False):
     C=number(m,"m",positive=True)*number(cp,"cp",positive=True)
@@ -110,9 +116,10 @@ def slab(L,A,N,k,rho,cp,initial,left,right,dt,times,method="backward",source=0.,
     if isinstance(initial,(int,float)): T=np.full(N,number(initial,"T initial",positive=True))
     elif len(initial)==N: T=np.array([number(x,"T initial",positive=True) for x in initial])
     else: raise DomainError("initial cell count")
-    start=T.copy();t=0.;energy=0.;snap=[];checks=[];flux=[];steps=0;last=None;solve=None
+    start=T.copy();t=0.;energy=0.;snap=[];checks=[];flux=[];scheme_flux=[];internal=[];last_flux=None;steps=0;last=None;solve=None
     for target in times:
         while t<target:
+            checkpoint()
             step=min(dt,target-t)
             if step<=0 or t+step<=t: raise DomainError("time resolution exhausted","NUMERICAL_FAILURE")
             if method=="forward":
@@ -121,11 +128,14 @@ def slab(L,A,N,k,rho,cp,initial,left,right,dt,times,method="backward",source=0.,
                 if step!=last: solve=factorized(K+diags(np.full(N,C/step),format="csc"));last=step
                 new=solve(C/step*T+b);level=new
             if not np.all(np.isfinite(new)&(new>0)): raise DomainError("invalid slab temperature","NUMERICAL_FAILURE")
-            energy+=step*(source*A*L+sum(v-G*level[i] for i,G,v in boundary))
+            last_flux=[float(v-G*level[i]) for i,G,v in boundary]
+            energy+=step*(source*A*L+sum(last_flux))
             T=new;t=min(target,t+step);steps+=1
             if steps>200000: raise DomainError("step budget","RESOURCE_LIMIT")
         snap.append(T.tolist())
         flux.append([float(v-G*T[i]) for i,G,v in boundary])
+        scheme_flux.append(last_flux if last_flux is not None else flux[-1])
+        internal.append((g*(T[:-1]-T[1:])).tolist())
         checks.append(residual("slab energy",[energy,-C*float(np.sum(T-start))],"J"))
     return dict(times=times,x=((np.arange(N)+.5)*dx).tolist(),edges=np.linspace(0,L,N+1).tolist(),T=snap,
-                boundary_inward_W=flux,residuals=checks,method=method,actual_max_dt=dt,steps=steps)
+                boundary_inward_W=flux,last_step_boundary_inward_W=scheme_flux,interface_plus_x_W=internal,residuals=checks,method=method,actual_max_dt=dt,explicit_stability_limit_s=1/maxrate if maxrate else None,steps=steps)

@@ -4,6 +4,13 @@ import hashlib
 import json
 import math
 from typing import Mapping
+from contextvars import ContextVar
+
+ACTIVE_POLICY=ContextVar('thermo_policy',default=None)
+ACTIVE_CANCEL=ContextVar('thermo_cancel',default=None)
+def checkpoint():
+    check=ACTIVE_CANCEL.get()
+    if check is not None and check():raise DomainError('cancelled','CANCELLED')
 
 class DomainError(ValueError):
     def __init__(self, message, code="INVALID_INPUT"):
@@ -109,10 +116,11 @@ class StateRequest:
                 raise DomainError("quality outside [0,1]")
 
 def residual(name, terms, units, policy=NumericalPolicy()):
+    policy=ACTIVE_POLICY.get() or policy
     vals=[number(x,name) for x in terms]
     value=math.fsum(vals)
     scale=math.fsum(abs(x) for x in vals)
-    tol=policy.atol+policy.rtol*scale
+    tol=number(policy.atol+policy.rtol*scale,"residual tolerance",positive=True)
     return dict(name=name,value=value,scale=scale,tolerance=tol,units=units,passed=abs(value)<=tol)
 
 def compatible(a,b):

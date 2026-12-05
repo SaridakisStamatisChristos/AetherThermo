@@ -73,7 +73,9 @@ def main(argv=None):
     except KeyboardInterrupt:return 130
     except ImportError as exc:
         print(str(exc),file=sys.stderr);return 4
-    except (DomainError,ValueError,KeyError,TypeError) as exc:
+    except DomainError as exc:
+        print(str(exc),file=sys.stderr);return {"UNSUPPORTED_MODEL":4,"RESOURCE_LIMIT":5,"NUMERICAL_FAILURE":3,"NOT_QUALIFIED":3,"CANCELLED":130}.get(exc.code,2)
+    except (ValueError,KeyError,TypeError) as exc:
         print(str(exc),file=sys.stderr);return 2
     except OSError as exc:
         print(str(exc),file=sys.stderr);return 5

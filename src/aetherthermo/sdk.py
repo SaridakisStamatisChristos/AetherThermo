@@ -9,6 +9,8 @@ import shutil
 import sys
 import time
 import uuid
+import platform
+from .contracts import ACTIVE_POLICY, ACTIVE_CANCEL
 from .contracts import FluidSpec, StateRequest, NumericalPolicy, DomainError, canonical, digest, strict_loads
 from .properties import evaluate_state, state, saturation_curve, sweep, IDEAL_PAIRS, REAL_PAIRS
 from .processes import closed_process, component
@@ -73,9 +75,9 @@ def dome_query(T_K,fluid):
 def process_query(T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None,fluid=None):
     return closed_process(fluid_spec(fluid),T,p,ratio,kind,n,mass,T2)
 
-def component_query(pair,p_out,kind,eta=1.,T_out=None,fluid=None,Q_out=None,h_out=None,mass_flow=None,boundary_T=None):
+def component_query(pair,p_out,kind,eta=1.,T_out=None,fluid=None,Q_out=None,h_out=None,mass_flow=None,boundary_T=None,pump_model="exact"):
     f=fluid_spec(fluid)
-    return component(f,state(f,**pair),p_out,kind,eta,T_out,Q_out=Q_out,h_out=h_out,mass_flow=mass_flow,boundary_T=boundary_T)
+    return component(f,state(f,**pair),p_out,kind,eta,T_out,Q_out=Q_out,h_out=h_out,mass_flow=mass_flow,boundary_T=boundary_T,pump_model=pump_model)
 
 def otto_query(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=None):
     return otto(T1,p1,compression_ratio,T3,fluid_spec(fluid))
@@ -119,9 +121,9 @@ def available_capabilities():
 def run_experiment(experiment,*,policy=None,cancel=None):
     if isinstance(experiment,dict): experiment=Experiment.from_dict(experiment)
     data=experiment.to_dict()
-    if policy is not None and policy!=NumericalPolicy():
-        raise DomainError("custom experiment policies not yet supported","UNSUPPORTED_MODEL")
-    fingerprint={"input":data,"policy":asdict(policy or NumericalPolicy()),"versions":{}}
+    if policy is not None and not isinstance(policy,NumericalPolicy):raise DomainError("invalid numerical policy")
+    fingerprint={"input":data,"policy":asdict(policy) if policy is not None else {"mode":"model_defaults"},"versions":{}}
+    fingerprint["versions"]["aetherthermo"]=version("aetherthermo")
     for package in ("numpy","scipy","CoolProp"):
         try: fingerprint["versions"][package]=version(package)
         except PackageNotFoundError: fingerprint["versions"][package]=None
@@ -129,7 +131,9 @@ def run_experiment(experiment,*,policy=None,cancel=None):
     diagnostics=[]
     try:
         if cancel is not None and cancel(): raise DomainError("cancelled","CANCELLED")
-        values=REGISTRY[experiment.kind](**thaw(experiment.parameters))
+        pt=ACTIVE_POLICY.set(policy);ct=ACTIVE_CANCEL.set(cancel)
+        try:values=REGISTRY[experiment.kind](**thaw(experiment.parameters))
+        finally:ACTIVE_CANCEL.reset(ct);ACTIVE_POLICY.reset(pt)
         canonical(values)
         status=values.get("status","VALID")
         if "liquid" in values and any(values[k]["status"]!="VALID" for k in ("liquid","vapor")):status="PARTIAL_DOMAIN"
@@ -150,9 +154,10 @@ def run_experiment(experiment,*,policy=None,cancel=None):
     return dict(schema_version="1.0",run_id=uuid.uuid4().hex,input_sha256=digest(data),
         fingerprint=digest(fingerprint),model_id=experiment.kind,status=status,
         qualified=status in ("VALID","VALID_WITH_WARNINGS"),input=data,backend_versions=fingerprint["versions"],
-        numerics=fingerprint["policy"],values=values,diagnostics=diagnostics,elapsed_s=time.perf_counter()-t)
+        numerics=fingerprint["policy"],environment={"python":sys.version.split()[0],"platform":platform.platform(),"machine":platform.machine()},values=values,diagnostics=diagnostics,elapsed_s=time.perf_counter()-t)
 
 def compare_runs(a,b,*,comparison_policy="strict"):
+    if comparison_policy not in ("strict","model_difference"):raise DomainError("unknown comparison policy")
     if a["model_id"]!=b["model_id"]:raise DomainError("different experiment models")
     pa=a["input"]["parameters"];pb=b["input"]["parameters"]
     if pa.get("fluid")!=pb.get("fluid") and comparison_policy!="model_difference":
@@ -162,4 +167,4 @@ def compare_runs(a,b,*,comparison_policy="strict"):
     for k,v in (a.get("values") or {}).items():
         w=(b.get("values") or {}).get(k)
         if type(v) in (float,int) and type(w) in (float,int):metrics[k]={"a":v,"b":w,"difference":w-v}
-    return dict(changed_inputs=changed,metrics=metrics,statuses=[a["status"],b["status"]],comparison_policy=comparison_policy)
+    return dict(changed_inputs=changed,metrics=metrics,statuses=[a["status"],b["status"]],comparison_policy=comparison_policy,warnings=["Reference conventions may differ; absolute energy and entropy differences are not directly comparable"] if comparison_policy=="model_difference" and pa.get("fluid")!=pb.get("fluid") else [])

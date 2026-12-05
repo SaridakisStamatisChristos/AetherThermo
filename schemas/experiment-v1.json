@@ -698,6 +698,12 @@
                     "type": "null"
                   }
                 ]
+              },
+              "pump_model": {
+                "enum": [
+                  "exact",
+                  "incompressible"
+                ]
               }
             },
             "required": [

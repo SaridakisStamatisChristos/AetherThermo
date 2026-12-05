@@ -3,8 +3,8 @@ import math
 from .contracts import DomainError, number, compatible, residual, NumericalPolicy
 from .properties import state
 
-def closed_balance(delta_u, heat, work, delta_s=None, boundary_T=None):
-    energy=residual("Q-W-dU",[heat,-work,-delta_u],"J")
+def closed_balance(delta_u, heat, work, delta_s=None, boundary_T=None,*,delta_ke=0.,delta_pe=0.):
+    energy=residual("Q-W-dU-dKE-dPE",[number(heat,"heat J"),-number(work,"work J"),-number(delta_u,"internal energy J"),-number(delta_ke,"kinetic energy J"),-number(delta_pe,"potential energy J")],"J")
     sg=None
     if delta_s is not None:
         delta_s=number(delta_s,"entropy")
@@ -12,14 +12,18 @@ def closed_balance(delta_u, heat, work, delta_s=None, boundary_T=None):
         elif heat==0:sg=delta_s
     return dict(energy=energy,entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-8 else "SECOND_LAW_VIOLATION"))
 
-def steady_balance(inlets,outlets,heat=0.,work=0.,boundary_T=None):
+def steady_balance(inlets,outlets,heat=0.,work=0.,boundary_T=None,*,inlet_motion=None,outlet_motion=None):
     if not inlets or not outlets: raise DomainError("inlets and outlets required")
     base=inlets[0][1]
     for m,s in inlets+outlets:
         number(m,"mass flow",positive=True);compatible(base,s)
     mi=[m for m,s in inlets]; mo=[m for m,s in outlets]
     mass=residual("mass",mi+[-m for m in mo],"kg/s")
-    energy=residual("steady energy",[heat,-work]+[m*s["h"] for m,s in inlets]+[-m*s["h"] for m,s in outlets],"W",NumericalPolicy(1e-6))
+    def terms(streams,motion):
+        if motion is None:motion=[(0.,0.)]*len(streams)
+        if len(motion)!=len(streams):raise DomainError("motion count differs from streams")
+        return [m*(s["h"]+number(v,"speed m/s",nonnegative=True)**2/2+9.80665*number(z,"elevation m")) for (m,s),(v,z) in zip(streams,motion)]
+    energy=residual("steady energy",[number(heat,"heat W"),-number(work,"work W")]+terms(inlets,inlet_motion)+[-v for v in terms(outlets,outlet_motion)],"W",NumericalPolicy(1e-6))
     sg=math.fsum([m*s["s"] for m,s in outlets]+[-m*s["s"] for m,s in inlets])
     if heat!=0: sg=None if boundary_T is None else sg-heat/number(boundary_T,"boundary T",positive=True)
     return dict(mass=mass,energy=energy,entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-7 else "SECOND_LAW_VIOLATION"))
@@ -44,15 +48,16 @@ def closed_process(fluid,T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None):
         path=[state(fluid,T=T*math.exp(z*i/64),v=a["v"]*math.exp(l*i/64)) for i in range(65)]
     du=m*(b["u"]-a["u"]); ds=m*(b["s"]-a["s"])
     q=0. if kind=="adiabatic" else du+w
-    return dict(states=[a,b],path=path,heat=q,work=w,delta_u=du,delta_s=ds,balance=closed_balance(du,q,w,ds),basis="J",assumption="quasi-static ideal gas")
+    return dict(states=[a,b],path=path,heat=q,work=w,delta_u=du,delta_s=ds,mass_kg=m,specific={"heat":q/m,"work":w/m,"delta_u":du/m,"delta_s":ds/m,"energy_units":"J/kg","entropy_units":"J/(kg K)"},balance=closed_balance(du,q,w,ds),basis="J",assumption="quasi-static ideal gas")
 
-def component(fluid, inlet, p_out, kind, eta=1.,T_out=None,*,Q_out=None,h_out=None,mass_flow=None,boundary_T=None):
+def component(fluid, inlet, p_out, kind, eta=1.,T_out=None,*,Q_out=None,h_out=None,mass_flow=None,boundary_T=None,pump_model="exact"):
     p_out=number(p_out,"outlet p",positive=True)
     verified=state(fluid,**inlet["pair"])
     compatible(inlet,verified)
     for key in ("T","p","h","u","s","v","rho"):
         if not math.isclose(inlet[key],verified[key],rel_tol=1e-9,abs_tol=1e-7):raise DomainError("inlet differs from canonical state")
     h=inlet["h"]; p=inlet["p"]; iso=None
+    if pump_model not in ("exact","incompressible") or kind!="pump" and pump_model!="exact":raise DomainError("unsupported pump model")
     if kind not in ("heater","cooler") and any(x is not None for x in (T_out,Q_out,h_out)):raise DomainError("outlet pair not admitted for this component")
     if kind in ("turbine","compressor","pump"):
         eta=number(eta,"eta",positive=True)
@@ -63,7 +68,8 @@ def component(fluid, inlet, p_out, kind, eta=1.,T_out=None,*,Q_out=None,h_out=No
         iso=state(fluid,p=p_out,s=inlet["s"])
         dh=iso["h"]-h
         if (kind=="turbine" and dh>=0) or (kind!="turbine" and dh<=0): raise DomainError("wrong isentropic enthalpy change")
-        out=state(fluid,p=p_out,h=h+(eta*dh if kind=="turbine" else dh/eta))
+        lift=inlet["v"]*(p_out-p) if kind=="pump" and pump_model=="incompressible" else dh
+        out=state(fluid,p=p_out,h=h+(eta*lift if kind=="turbine" else lift/eta))
         q=0.; w=h-out["h"]
     elif kind=="throttle":
         if p_out>=p: raise DomainError("throttle requires pressure drop")
@@ -84,4 +90,4 @@ def component(fluid, inlet, p_out, kind, eta=1.,T_out=None,*,Q_out=None,h_out=No
     if mass_flow is not None:
         m=number(mass_flow,"mass flow",positive=True)
         rates={"mass_flow_kg_s":m,"heat_W":m*q,"work_W":m*w,"balance":steady_balance([(m,inlet)],[(m,out)],m*q,m*w,boundary_T)}
-    return dict(kind=kind,inlet=inlet,outlet=out,isentropic_outlet=iso,heat=q,work=w,balance=check,basis="J/kg",path_type="schematic",rates=rates)
+    return dict(kind=kind,inlet=inlet,outlet=out,isentropic_outlet=iso,heat=q,work=w,balance=check,basis="J/kg",path_type="schematic",rates=rates,pump_model=pump_model,approximation_delta_h=(lift-dh) if kind=="pump" and pump_model=="incompressible" else None,warnings=["Incompressible educational pump approximation; exact EOS comparison retained"] if kind=="pump" and pump_model=="incompressible" else [])
