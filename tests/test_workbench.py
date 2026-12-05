@@ -1,0 +1,59 @@
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from fastapi.testclient import TestClient
+from aetherthermo.studio import create_app
+from aetherthermo.examples import template
+from aetherthermo.sdk import run_experiment
+from aetherthermo.render import render_scene,SceneSpec,video
+
+def test_cli_and_export(tmp_path):
+    def run(*args):
+        p=subprocess.run([sys.executable,"-m","aetherthermo.cli",*args],cwd=tmp_path,capture_output=True,text=True,check=True)
+        return json.loads(p.stdout)
+    run("new","test","--template","otto","--out","project with spaces")
+    run("validate","project with spaces")
+    result=run("run","project with spaces","--out","result")
+    assert result["qualified"]
+    assert result["input_sha256"]==run_experiment(template("otto"))["input_sha256"]
+    run("render","result","--scene","cycle-ts","--out","result.svg")
+    assert (tmp_path/"result.svg").stat().st_size>1000
+    run("export","result","--out","bundle")
+    assert run("verify","bundle")["verified"]
+
+def test_api_security_and_actual_run(tmp_path):
+    app=create_app(tmp_path)
+    with TestClient(app,base_url="http://127.0.0.1:8772") as c:
+        assert c.get("/").status_code==200
+        assert c.get("/static/app.js").status_code==200
+        assert c.get("/api/v1/health",headers={"host":"evil.example"}).status_code==403
+        n=c.get("/api/v1/session").json()["nonce"]
+        assert c.post("/api/v1/projects",json={"id":"p","template":"otto"},headers={"Origin":"http://evil.example","X-Thermo-Nonce":n}).status_code==403
+        h={"Origin":"http://127.0.0.1:8772","X-Thermo-Nonce":n}
+        p=c.post("/api/v1/projects",json={"id":"p","template":"otto"},headers=h)
+        assert p.status_code==200,p.text
+        assert c.put("/api/v1/projects/p",json={"expected_revision":-1,"experiment":template("otto").to_dict()},headers=h).status_code==409
+        j=c.post("/api/v1/projects/p/runs",json={"revision":0},headers=h).json()
+        deadline=time.monotonic()+45
+        while time.monotonic()<deadline:
+            job=c.get("/api/v1/jobs/"+j["job_id"]).json()
+            if job["state"]!="running":break
+            time.sleep(.1)
+        assert job["state"]=="completed",job
+        result=c.get("/api/v1/runs/"+j["run_id"]).json()
+        assert result["qualified"]
+        assert result["input_sha256"]==run_experiment(template("otto"))["input_sha256"]
+
+def test_cpu_render_and_video(tmp_path):
+    r=run_experiment(template("slab-insulated"))
+    assert r["qualified"]
+    render_scene(r,SceneSpec(width=800,height=450),tmp_path/"field.png")
+    assert (tmp_path/"field.png").read_bytes().startswith(b"\x89PNG")
+    # FFmpeg is an explicit requirement for the qualification lane.
+    import os,shutil,pytest
+    if not os.environ.get("AETHER_REQUIRE_VIDEO") and not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+        pytest.skip("local video tools not installed; qualification requires them")
+    m=video(r,SceneSpec(width=640,height=360),tmp_path/"field.mp4",fps=30,seconds=2)
+    assert m["frames"]==60
