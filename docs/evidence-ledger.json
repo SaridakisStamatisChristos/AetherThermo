@@ -1,89 +1,101 @@
 {
   "schema_version": "1.0",
-  "release": "PARTIAL_NOT_QUALIFIED",
+  "release": "FUNCTIONAL_CANDIDATE_MATRIX_GREEN_STRICT_ACCEPTANCE_PARTIAL",
   "gates": [
     {
       "id": "A1",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Native baseline and current wheelhouse install; pinned wheel hashes and metadata inventory; vendored license/notice review remains.",
+      "note": "Native core and studio wheelhouse installs, actual SHA-256 lock and notice/native-library inventories. Ubuntu 3.12 manifest contains 46 packages and identifies notices for 45; CoolProp upstream MIT license is known but its wheel notice absent from inventory. Bundled third-party redistribution review remains.",
       "dependencies": [],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "A2",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Typed Quantity and bounded arrays, affine and mass/molar conversions, display preference persistence; original display-input provenance and exhaustive typed balance interfaces remain.",
+      "note": "Quantity and array conversion, affine absolute/difference temperatures, explicit gauge and molar mass, typed J/W rejection and original display value/unit roundtrip. tests/test_adversarial.py, test_closure.py, test_acceptance.py.",
       "dependencies": [
         "A1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "A3",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Versioned discriminated experiment and scene schemas, masks, canonical input/fingerprint checks; complete generated result field-level schema and diagnostics audit remains.",
+      "note": "Discriminated experiment, embedded project/result and scene schemas, typed diagnostics, zero enthalpy/undefined derivatives, reference checks and 23 mixed schema fixtures passed. Result values are still a generic object rather than a fully discriminated field-level schema.",
       "dependencies": [
         "A1",
         "A2"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "A4",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Installed CLI/SDK, real doctor and clean kernel, partial-sweep exit and unsupported backend tests; audit every specified CLI error/entrypoint against final matrix.",
+      "note": "Fresh isolated core-only wheel, real doctor and clean-path installed CLI, all 18 gallery CLI runs, partial-domain exit and unsupported backend diagnostic. Explicit independent installed help/invalid-JSON/exit-4 matrix not fully traced.",
       "dependencies": [
         "A1",
         "A3"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "A5",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "CAS, atomic write fault preservation, checkpoint inventory and non-destructive recovery, binary64/masks, run fingerprint verification; explicit schema migration and exhaustive symlink/reparse tests remain.",
+      "note": "CAS, concurrent save conflict, injected write failure, migration byte-preserving backup and unsupported-major rejection, recovery, 10000 binary64 values/masks, canonical identity, cross-platform traversal rejection. Actual native symlink/reparse escape and migration interruption tests not fully traced.",
       "dependencies": [
         "A2",
         "A3",
         "A4"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "B1",
       "status": "VERIFIED",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
@@ -94,13 +106,15 @@
         "A3",
         "A4"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "B2",
       "status": "VERIFIED",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
@@ -113,13 +127,15 @@
         "A4",
         "B1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "B3",
       "status": "VERIFIED",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
@@ -129,35 +145,39 @@
         "B2",
         "A3"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "B4",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "IF97/HEOS saturation, lever rule, Clapeyron, quality/void distinction, critical and ambiguity checks; additional per-fluid triple/critical and failure-segment trace remains.",
+      "note": "All four HEOS fluids triple/critical rejection, endpoint ordering, h/v/s lever rule at three qualities, failed-row preservation; IF97 and HEOS water Clapeyron, ambiguity, quality bounds and vapor volume fraction checks. tests/test_acceptance.py and test_reference.py.",
       "dependencies": [
         "B2",
         "B3",
         "A3"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "B5",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Deterministic ordered 1001-point sweep, per-row failures, partial CLI exit, masked portable export and comparison warnings; optional chunk-size equivalence and elapsed budget trace remain.",
+      "note": "1001-point deterministic sweep, scalar equivalence, real partial boundary, masks, explicit partial CLI exit, chunk invariance and deterministic deadline regression, reference-aware comparison. tests/test_adversarial.py, test_acceptance.py, test_closure.py.",
       "dependencies": [
         "B1",
         "B2",
@@ -165,88 +185,98 @@
         "B4",
         "A5"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "C1",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Signed balances, explicit optional KE/PE, adiabatic entropy and unknown reservoir status; full typed energy/rate input validation and independent fixture trace remain.",
+      "note": "Independent signed energy and mass residuals, leak and sign rejection, positive/negative/unknown entropy, optional KE/PE and typed energy/power distinction. test_reference.py, test_closure.py, test_acceptance.py.",
       "dependencies": [
         "A2",
         "A3",
         "B1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "C2",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Five actual paths, quadrature, near-isothermal and reversal checks; explicit specific/extensive outputs added; full inconsistent endpoint-constraint audit remains.",
+      "note": "Five ideal paths with actual samples; quadrature at six polytropic indices including n=1±1e-10, reversal, analytic special cases, endpoint consistency and extensive/specific conversion. test_reference.py, test_closure.py, test_acceptance.py.",
       "dependencies": [
         "B1",
         "C1",
         "A5"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "C3",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Turbine/compressor/pump, independent direct-provider cycle checks, separately labeled incompressible educational pump and efficiency constraints; full phase/efficiency perturbation acceptance trace remains.",
+      "note": "Analytic compressor and turbine references, eta trend and invalid efficiency/pressure, independently evaluated real cycle states, exact pump and explicit approximation, wet compressor rejection. test_reference.py, test_closure.py, test_acceptance.py.",
       "dependencies": [
         "B1",
         "B2",
         "B3",
         "C1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "C4",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Heater/cooler p,T/p,Q/p,h, throttle, optional rate/entropy and zero-duty no-op; full boundary and reservoir fixture matrix remains.",
+      "note": "Ideal throttle, real isenthalpic refrigeration flash, heater/cooler constraints, quality endpoint, no-op, known/unknown reservoir and balance diagnostics. test_reference.py, test_closure.py, test_acceptance.py.",
       "dependencies": [
         "B2",
         "B3",
         "B4",
         "C1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "C5",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Stable topology IDs, per-leg energy checks, explicit two-reservoir aggregate second-law limit and optional steady mass flow; exhaustive synthetic zero-work/10 J/kg rejection and result-schema trace remains.",
+      "note": "Topology and incompatible state rejection, 10 J/kg injected leak, invalid intermediate phase, zero-work undefined efficiency, COP>1 and explicit reservoir/rate checks. test_acceptance.py, test_cycle_paths.py, test_closure.py.",
       "dependencies": [
         "C1",
         "C2",
@@ -255,54 +285,60 @@
         "B5",
         "A5"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "D1",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Plane/radial multilayer resistance, correct inner/outer cylindrical film areas and flux; insulation semantics implemented; all layer-splitting/contact/film boundary fixtures remain to trace.",
+      "note": "Planar and cylindrical analytic resistance, film areas, heat flux, splitting, reversed gradient, equal temperature and double insulation null semantics. test_reference.py, test_closure.py, test_acceptance.py.",
       "dependencies": [
         "A2",
         "A3",
         "A4",
         "C1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "D2",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Analytic ODE reference, insulated limit and Biot acknowledgement; remaining near-zero conductance and Biot/energy fixture audit.",
+      "note": "101-point independent ODE, exponential time constant, insulated source and no-source, near-zero conductance and explicit Biot acknowledgement. test_reference.py, test_acceptance.py.",
       "dependencies": [
         "A2",
         "A3",
         "C1",
         "D1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "D3",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Conservative FV with explicit and implicit, stability and refinement checks, scheme-time boundary flux and interface flux, linear steady profile; nonzero Robin and complete convergence/flux audit remain.",
+      "note": "Conservative FV with independent manufactured spatial and matrix exponential temporal convergence, boundary sign and half-cell stability, nonzero Robin, constant profile, linear steady flux and two-grid sensitivity. test_reference.py, test_adversarial.py, test_closure.py, test_acceptance.py.",
       "dependencies": [
         "A2",
         "A3",
@@ -311,36 +347,40 @@
         "D1",
         "D2"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "D4",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Exact analytic parallel/counterflow profiles compared with independent ODE, duty and LMTD closure, equal-rate and crossover checks; exhaustive near-equal/equal-inlet and limiting fixtures remain.",
+      "note": "Analytic equal/near-equal C, UA0, crossover, equal inlet undefined ratio, energy and LMTD closure, independent ODE profile and vector duty equivalence. test_reference.py, test_closure.py, test_acceptance.py, test_batch.py.",
       "dependencies": [
         "A2",
         "A3",
         "C1",
         "D1"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "D5",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "All four default cycles, direct-provider real-cycle comparison, efficiency/COP perturbations and closure; independently published full Rankine/refrigerator example and exhaustive phase rejection remain.",
+      "note": "All four default cycles, analytic ideal reference, direct provider comparisons, published Rankine and refrigeration numerical examples, efficiency trends and invalid phase/parameter checks. test_reference.py, test_closure.py, test_acceptance.py, test_gallery.py.",
       "dependencies": [
         "C2",
         "C3",
@@ -349,18 +389,20 @@
         "B4",
         "D4"
       ],
-      "command": "python -m pytest -q tests/test_reference.py tests/test_adversarial.py tests/test_contracts_exchange.py tests/test_cycle_paths.py tests/test_offline_runtime.py tests/test_gallery.py tests/test_closure.py"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "E1",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Real browser workflows, origin/host/nonce and CAS, worker cap and cancellation/reaping; timeout and complete stale-response verification remain.",
+      "note": "Browser workflows, origin/host/nonce, CAS, worker cap, cancellation and timeout reaping, exact invalid-fixture run and early lock now verified. Broader stale-response/interleaving matrix remains.",
       "dependencies": [
         "A3",
         "A4",
@@ -371,18 +413,20 @@
         "D4",
         "D5"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "E2",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Real computed cycle paths, masked curves, log p, linked state selection and generated gallery; visual inspection reveals small plot labels at 1280 and panels below fold; reference-aware comparison overlay and portrait rendering audit remain.",
+      "note": "Reference-aware overlay executed in Chromium, P–v/T–s/p–h, linked state selection, portrait PNG/SVG rendered. Actual Otto screenshot inspected; reduced static-plot text remains small. Full cycle-by-cycle portrait visual/axis audit not done.",
       "dependencies": [
         "B4",
         "B5",
@@ -390,18 +434,20 @@
         "D5",
         "E1"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "E3",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Real slab heatmap and profile, radial flux and analytic exchanger profiles; residual/convergence plot, full linked diagnostics, narrow/accessibility and constant-field visual audit remain.",
+      "note": "Physical slab field/profile, thermal plots, residual plot, flux signs, two-grid sensitivity CLI and narrow-screen/keyboard smoke. Actual slab screenshot inspected. Full interactive convergence panel, diagnostic links and constant-field visual audit remain.",
       "dependencies": [
         "D1",
         "D2",
@@ -409,35 +455,39 @@
         "D4",
         "E1"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "E4",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Actual 60-frame thermal and cycle MP4 qualification, scene/result hashes and cancellation, SVG/PNG/CSV/NPZ/JSON; complete portrait/transparent/frame-manifest and visual video audit remain.",
+      "note": "Two actual 60-frame videos each lane, frame hashes and reveal, FFprobe, cancellation, portrait transparent still and manifest. Separate 300-frame video benchmark passed on Ubuntu 3.12. Actual MP4 playback/portrait visual inspection not performed.",
       "dependencies": [
         "E2",
         "E3",
         "A5"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "E5",
-      "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "status": "VERIFIED",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "All 18 editable projects run in baseline browser and headless gallery; perturbations and negative tests; persistence/recovery, actual screenshot/gallery docs; complete installed CLI all-18 and UI undo/negative-gallery tests remain.",
+      "note": "All 18 editable installed CLI and Chromium workflows, numerical perturbations and negative fixtures, undo/redo, save/reopen, both desktop viewport sizes and keyboard/narrow-screen smoke. test_gallery.py, test_workbench.py, test_browser.py, test_acceptance.py.",
       "dependencies": [
         "E1",
         "E2",
@@ -445,35 +495,39 @@
         "E4",
         "A5"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "F1",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Native installers, offline hash-locked wheelhouse, MIT in actual candidate wheel; declared license register reviewed, bundled notices and independent redistribution clearance remain.",
+      "note": "All four native installers idempotent and hash-locked no-index wheel installation, fresh core smoke, MIT included in wheel; notice inventory captured. Full bundled third-party redistribution review remains.",
       "dependencies": [
         "A1",
         "A4",
         "E4"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "F2",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Headless SDK/CLI and masked bundle, structured neutral consumer payloads, fingerprint checks; embedded figure/video asset bundle and full exchange schemas remain; native neighboring adapters intentionally unverified.",
+      "note": "Neutral five-consumer payloads, portable masks and units, strict inventory and media manifest/tamper check, CLI/SDK; actual figure-inclusive bundle tested, video-inclusive roundtrip and full neutral schema audit not independently exercised. Native adapters explicitly unverified.",
       "dependencies": [
         "A4",
         "A5",
@@ -483,36 +537,40 @@
         "E4",
         "F1"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "F3",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Candidate scoped 146 tests; exact code candidate integrated matrix 4/4 successful, 150 tests per lane, plus independent Linux offline replay. Explicit lint/type and full timeout/security audit remain.",
+      "note": "Exact-candidate matrix 4/4 green, 176 tests each, Linux isolated replay twice, real Chromium/FFmpeg, Windows native worker tests and scoped Ruff/mypy. Mypy covers batch module only; comprehensive static/security and child encoder lifetime audit remains.",
       "dependencies": [
         "E1",
         "E5",
         "F1",
         "F2"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "F4",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Seven raw repetitions per gallery workload, direct-provider output equivalence, PNG timings, cold import and process RSS measured; named CPU model and video timing/profiling/complete performance-budget trace remain.",
+      "note": "Named CPU and all seven measured Ubuntu 3.12 workload targets met, seven samples per cheap workload, three video repetitions, IQR and earlier raw gallery/RSS. Per-workload peak memory and equivalent full-property direct-provider baseline remain unverified.",
       "dependencies": [
         "B5",
         "D3",
@@ -522,18 +580,20 @@
         "E5",
         "F2"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "F5",
       "status": "PARTIAL",
-      "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
+      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "MIT and graphical README delivered; 30-gate ledger preserved; no v1.0 qualification or merge because acceptance gaps remain.",
+      "note": "Integrated matrix green, original code MIT and graphical README, all 30 ledger entries reconciled. Strict 30/30 gate not satisfied; no user-approved deviations, release tag or merge authorized. Functional development candidate, not full v1.0 qualification.",
       "dependencies": [
         "F1",
         "F2",
@@ -541,49 +601,54 @@
         "F4",
         "E5"
       ],
-      "command": "python -m pytest -q --junitxml=qualification.xml; python benchmarks/run.py; native installer and browser/video qualification"
+      "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     }
   ],
   "decisions": [
     "Use compact modules rather than proposed nested packages; preserve dependency direction",
-    "Development version 0.1.0; license awaiting owner choice",
     "No G–L implementation",
     "User authorized MIT selection for original code; no merge or tag authorized.",
-    "Closure scope remains A–F only; G–L master handoff preserved unchanged."
+    "Closure scope remains A–F only; G–L master handoff preserved unchanged.",
+    "Keep version 0.1.0; original MIT, no release or merge without owner authority.",
+    "Scope VERIFIED labels to listed admission domains and actual acceptance evidence, not broad certification."
   ],
-  "evidence_note": "The development candidate is not v1.0 qualified. Scoped verification observed at exact code SHA 804f375; integrated lane states below reflect observation at ledger update. A later docs-only ledger commit does not inherit an unobserved matrix result or change the candidate's numerical code.",
+  "evidence_note": "Exact code candidate qualified on all four lanes. 704 test executions and two additional isolated Linux replays. Scoped 173 passed. Documentation-only evidence update does not alter qualified code. No blanket 30/30 or v1.0 claim.",
   "integrated": {
-    "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
-    "url": "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415",
+    "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+    "url": "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
     "observed_complete": true,
     "lanes": [
       {
-        "name": "qualify (ubuntu-24.04, 3.12)",
+        "name": "qualify (ubuntu-24.04, 3.11)",
+        "job_id": 145758440382,
+        "artifact_id": 15944137275,
         "status": "completed",
         "conclusion": "success",
-        "job_id": 145741095103,
-        "tests_passed": 150
+        "tests_passed": 176
       },
       {
-        "name": "qualify (ubuntu-24.04, 3.11)",
+        "name": "qualify (ubuntu-24.04, 3.12)",
+        "job_id": 145758440770,
+        "artifact_id": 15944611791,
         "status": "completed",
         "conclusion": "success",
-        "job_id": 145741095374,
-        "tests_passed": 150
+        "tests_passed": 176
       },
       {
         "name": "qualify (windows-latest, 3.11)",
+        "job_id": 145758440735,
+        "artifact_id": 15943479553,
         "status": "completed",
         "conclusion": "success",
-        "job_id": 145741095399,
-        "tests_passed": 150
+        "tests_passed": 176
       },
       {
         "name": "qualify (windows-latest, 3.12)",
+        "job_id": 145758440652,
+        "artifact_id": 15944542463,
         "status": "completed",
         "conclusion": "success",
-        "job_id": 145741095447,
-        "tests_passed": 150
+        "tests_passed": 176
       }
     ]
   }

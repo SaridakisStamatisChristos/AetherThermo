@@ -52,3 +52,23 @@ New implementation: bare-v1 migration with byte-preserved backup; original quant
 ## Current repair qualification
 
 The integrated run 47545659145 passed 175/176 tests on both Ubuntu lanes; both Windows lanes passed 174/176. Browser visibility assertion on a vertical physical path and sweep clock quantization were the defects. The follow-up scoped run 47546304844 exposed an invalid-fixture selection/run race. Repaired in 55c675f; regression now asserts the normalized canonical fixture, new run history, and exact instability diagnostic. The original matrix remains failed evidence; a new integrated matrix is required.
+
+## Repaired candidate — completed integrated qualification
+
+Code candidate `368ebe72e23019ca5eaf5cc1ee6b8b5447d69069`: [scoped 173 passed](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156); [integrated 4/4 green](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643), 176 passed per lane (704 executions), 17 warnings per lane, plus two isolated Linux replay passes. No required scientific/browser/video test skipped. Platform-specific setup and the extra long video benchmark are intentionally conditional. The previous failure evidence is retained.
+
+Observed Ubuntu 3.12 [artifact 15944611791](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643/artifacts/15944611791): manifest SHA-256 `6de05c883e3a563fe646a3b6aac6f63ba9f9e587e1e376a350d2ccd91a0ba2be`; wheel SHA-256 `ca67107f1b15b75828f25836c901302b4776ab76c1651898c92b324a0f1a7a73`. CPU Intel Xeon 6975P-C, 4 logical cores. Median measured workloads:
+
+| Workload | Median | Target | Result |
+|---|---:|---:|---|
+| 100,000 ideal T,p batch | 9.963 ms | 2 s | met |
+| 1,000 HEOS T,p full states | 3.295 s | 5 s | met |
+| Explicit 200 cells / 2000 steps | 20.166 ms | 5 s | met |
+| BE 1000 cells / 500 steps | 15.923 ms | 5 s | met |
+| 10,000 exchanger duties (no profiles) | 0.433 ms | 2 s | met |
+| PNG 1920×1080 | 155.780 ms | 3 s | met |
+| MP4 300 frames, 1280×720 | 34.792 s | 180 s | met |
+
+Seven repetitions for cheap workloads, three for video. Not speedup claims; actual benchmark raw samples and IQR retained in artifact. Per-workload memory and equivalent complete provider baseline are still not certified. Visual inspection of actual Otto and slab screenshots confirms charts, editable inspector, history, time slider and residual table; small static plot labels at 1280 and below-fold content remain. No actual portrait/video visual review claimed.
+
+Acceptance ledger: 17 VERIFIED / 13 PARTIAL. The integrated matrix passed; strict handoff closure is not synonymous with passing CI. No release tag or merge.

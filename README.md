@@ -11,13 +11,13 @@
 
 A local, offline-capable scientific laboratory for thermodynamic states, engineering cycles and heat transfer. Compute with CoolProp, NumPy and SciPy; edit, inspect, compare and publish experiments without a cloud service or GPU.
 
-**Status:** development candidate. The [baseline native qualification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640) passed all four Windows/Ubuntu Python lanes. The [closure code candidate](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415) also passed all four lanes (150 tests per lane); subsequent evidence-only documentation commits do not change the qualified code. Further code revisions require their own evidence; the [acceptance ledger](docs/evidence-ledger.json) controls release claims. See [closure evidence and measured benchmarks](docs/closure-evidence.md).
+**Status:** functional development candidate (0.1.0). [Integrated native qualification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643) passed all four Windows/Ubuntu Python lanes at code commit `368ebe7` (176 tests each, 704 executions). [Scoped verification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156) passed 173 tests. The [acceptance ledger](docs/evidence-ledger.json) records remaining strict handoff gaps; no full v1.0 qualification claimed. See [measured evidence](docs/closure-evidence.md).
 
 ## Scientific gallery
 
 ![Computed scientific diagrams](docs/graphics/gallery.svg)
 
-The gallery is generated from qualified SDK output by `python tools/gallery.py`, not a mockup. State and heat-transfer arrays are computed locally. See the [CI artifacts](https://github.com/SaridakisStamatisChristos/AetherThermo/actions) for actual browser captures, wheel manifests and test evidence. [Download the actual candidate screenshots and evidence ZIP](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415/artifacts/15942310176).
+The gallery is generated from qualified SDK output by `python tools/gallery.py`, not a mockup. State and heat-transfer arrays are computed locally. See the [CI artifacts](https://github.com/SaridakisStamatisChristos/AetherThermo/actions) for actual browser captures, wheel manifests and test evidence. [Download the actual candidate screenshots and evidence ZIP](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643/artifacts/15944611791).
 
 ## What you can do
 

@@ -19,3 +19,7 @@ Reviewed actual baseline Ubuntu 3.11 manifest (SHA-256 `92566ccdd878d68b991ce9d3
 The baseline scanner did not identify matching license paths for NumPy, SciPy or CoolProp, which is not evidence that the wheel lacks notices. Their vendor libraries and bundled data need a complete review before redistribution of the combined wheelhouse. No FFmpeg/Chromium binary is bundled in the project. Test-only packages are not required for normal runtime. See [Third-party notices](../THIRD_PARTY_NOTICES.md).
 
 Evidence: [baseline artifact](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640/artifacts/15934357252), [candidate artifact](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415/artifacts/15942310176).
+
+## Repaired candidate inventory
+
+[Ubuntu 3.12 final artifact](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643/artifacts/15944611791), manifest SHA-256 `6de05c883e3a563fe646a3b6aac6f63ba9f9e587e1e376a350d2ccd91a0ba2be`: 46 distributions, 45 with identified bundled notices. NumPy 2.2.6 has four, SciPy 1.15.3 five. CoolProp 7.1.0 has zero identified wheel notices; upstream [MIT license at v7.1.0](https://github.com/CoolProp/CoolProp/blob/v7.1.0/LICENSE) observed. The exact wheel metadata, license paths/hashes, native filenames and extracted notices are in the artifact. Review all bundled library terms and supply applicable notices before redistribution; not legal clearance.
