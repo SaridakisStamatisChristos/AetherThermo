@@ -95,9 +95,15 @@ def test_real_browser(tmp_path):
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
                 if not page.locator("#invalid-template").is_visible():page.locator("summary").first.click()
                 page.locator("#invalid-template").select_option("unstable-explicit-slab")
-                page.locator("#invalid-load").click();page.locator("#run").click()
+                previous=page.locator("#history option").count()
+                page.locator("#invalid-load").click()
+                fixture=json.loads(page.locator("#draft").input_value());assert fixture["parameters"]["dt"]==.016
+                page.locator("#run").click()
+                expect(page.locator("#history option")).to_have_count(previous+1,timeout=60000)
                 expect(page.locator("#run")).to_be_enabled(timeout=60000)
-                invalid=json.loads(page.locator("#result").inner_text());assert not invalid["qualified"]
+                invalid=json.loads(page.locator("#result").inner_text())
+                assert invalid["input"]==fixture and not invalid["qualified"]
+                assert invalid["status"]=="INVALID_INPUT" and "unstable" in invalid["diagnostics"][0]["message"]
                 assert not external,external
                 browser.close()
         finally:

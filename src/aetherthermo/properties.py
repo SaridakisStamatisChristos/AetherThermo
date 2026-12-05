@@ -175,9 +175,10 @@ def sweep(fluid, fixed, axis, values, *, chunk_size=256, timeout_s=120.):
     for start in range(0,len(values),chunk_size):
       for val in values[start:start+chunk_size]:
         checkpoint()
-        if time.monotonic()>deadline:raise DomainError("sweep deadline exceeded","RESOURCE_LIMIT")
+        if time.monotonic()>=deadline:raise DomainError("sweep deadline exceeded","RESOURCE_LIMIT")
         try: rows.append(dict(coordinate=val,valid=True,state=state(fluid,**fixed,**{axis:val})))
         except DomainError as exc: rows.append(dict(coordinate=val,valid=False,status=exc.code,message=str(exc),state=None))
+    if time.monotonic()>=deadline:raise DomainError("sweep deadline exceeded","RESOURCE_LIMIT")
     return dict(rows=rows,status="VALID" if all(r["valid"] for r in rows) else "PARTIAL_DOMAIN")
 
 def saturation_curve(fluid, T_K, *, policy=None):

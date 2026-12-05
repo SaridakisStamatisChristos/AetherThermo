@@ -59,10 +59,16 @@ def test_B4_phase_limits_and_lever(name):
     out=sweep(f,{"Q":.5},"T",[T,hi,T])
     assert [r["valid"] for r in out["rows"]]==[True,False,True]
 
-def test_B5_chunk_equivalence():
+def test_B5_chunk_equivalence(monkeypatch):
     vals=[300,400,-1,500]
     assert sweep(F,{"p":1e5},"T",vals,chunk_size=1)==sweep(F,{"p":1e5},"T",vals,chunk_size=3)
-    with pytest.raises(DomainError):sweep(F,{"p":1e5},"T",vals,timeout_s=1e-20)
+    # A clock with finite platform resolution may return identical readings.
+    # Inject deterministic expiry rather than depending on scheduler timing.
+    ticks=iter([10.,10.,11.])
+    with monkeypatch.context() as m:
+        m.setattr("aetherthermo.properties.time.monotonic",lambda:next(ticks))
+        with pytest.raises(DomainError,match="deadline"):sweep(F,{"p":1e5},"T",vals,timeout_s=.5)
+    with pytest.raises(DomainError,match="deadline"):sweep(F,{"p":1e5},"T",vals,timeout_s=1e-20)
 
 def test_C2_endpoint_constraint():
     with pytest.raises(DomainError):closed_process(F,300,1e5,2,"isothermal",T2=400)

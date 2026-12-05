@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 let snapshot='',selectedState=0,comparison=null,viewGeneration=0,playTimer=null;
-let nonce='',templates={},revision=-1,projectId='',runId=null,job=null,lastResult=null,history=[],undo=[],redo=[];
+let nonce='',templates={},invalidTemplates={},running=false,revision=-1,projectId='',runId=null,job=null,lastResult=null,history=[],undo=[],redo=[];
 const status=s=>{$('status').textContent=s};
 async function api(path,method='GET',data){
   const res=await fetch('/api/v1/'+path,{method,headers:{'Content-Type':'application/json','X-Thermo-Nonce':nonce},...(data===undefined?{}:{body:JSON.stringify(data)})});
@@ -46,12 +46,13 @@ async function draw(format='svg',download=false){
 }
 async function showRun(id){const generation=++viewGeneration;const value=await api('runs/'+id);if(generation!==viewGeneration)return;runId=id;lastResult=value;comparison=null;$('comparison-note').textContent='';$('result').textContent=JSON.stringify(lastResult,null,2);status(lastResult.status+(lastResult.project?.revision!==undefined&&lastResult.project.revision!==revision?' · frozen older revision':''));$('figure').hidden=true;selectedState=0;showInteractive(true);if(lastResult.values)await draw()}
 async function run(){
-  if(job)throw Error('A job is already running');
-  await save();
-  const x=await api('projects/'+encodeURIComponent(projectId)+'/runs','POST',{revision});job=x.job_id;$('cancel').disabled=false;$('run').disabled=true;status('Running revision '+revision+'…');
-  try{const j=await poll(job);if(j.state!=='completed'){status(j.state+': '+(j.message||''));return}
+  if(running)throw Error('A job is already running');
+  running=true;$('run').disabled=true;status('Saving run input…');
+  try{await save();
+    const x=await api('projects/'+encodeURIComponent(projectId)+'/runs','POST',{revision});job=x.job_id;$('cancel').disabled=false;status('Running revision '+revision+'…');
+    const j=await poll(job);if(j.state!=='completed'){status(j.state+': '+(j.message||''));return}
     addHistory(x.run_id,x.revision);$('history').value=x.run_id;await showRun(x.run_id);
-  }finally{job=null;$('cancel').disabled=true;$('run').disabled=false}
+  }finally{job=null;running=false;$('cancel').disabled=true;$('run').disabled=false}
 }
 function bind(id,fn){$(id).addEventListener('click',async()=>{try{await fn()}catch(e){status(e.message)}})}
 bind('load',selectTemplate);bind('save',async()=>{await save();status('Saved.')});bind('open',async()=>{const p=await api('projects/'+encodeURIComponent($('pid').value));projectId=$('pid').value;revision=p.revision;setDraft(p.experiment);$('revision').textContent='Saved revision '+revision;history=[];$('history').replaceChildren();$('compare-run').replaceChildren();for(const x of await api('projects/'+encodeURIComponent(projectId)+'/runs'))addHistory(x.run_id,x.revision);if(history.length){$('history').value=history.at(-1);await showRun(history.at(-1))}});
@@ -79,10 +80,10 @@ bind('play',()=>{
     const s=$('sample');s.value=(Number(s.value)+1)%(Number(s.max)+1);showInteractive();
   },200)
 });
-bind('invalid-load',async()=>{const name=$('invalid-template').value;const d=await api('invalid-examples');setDraft(d[name]);status('Intentional invalid example; run to inspect its diagnostic.')});
+bind('invalid-load',()=>{const name=$('invalid-template').value;if(!invalidTemplates[name])throw Error('Diagnostic fixtures not ready');setDraft(invalidTemplates[name]);status('Intentional invalid example; run to inspect its diagnostic.')});
 $('history').addEventListener('change',()=>showRun($('history').value).catch(e=>status(e.message)));
 $('draft').addEventListener('change',()=>{try{if(snapshot!==$('draft').value){undo.push(snapshot);redo=[];snapshot=$('draft').value}fields(draft());status('Draft changed; old result is frozen.')}catch(e){status(e.message)}});
-(async()=>{try{nonce=(await api('session')).nonce;templates=await api('examples');for(const name of Object.keys(templates)){const o=document.createElement('option');o.value=name;o.textContent=name;$('template').append(o)}selectTemplate();const invalid=await api('invalid-examples');for(const name of Object.keys(invalid)){const o=document.createElement('option');o.value=name;o.textContent=name;$('invalid-template').append(o)}const caps=await api('capabilities');$('ready').textContent='CPU · '+(caps.real_fluid_ready?'Real fluids ready':'Real fluids unavailable')+' · '+(caps.video_ready?'Video ready':'Video unavailable')}catch(e){status(e.message)}})();
+(async()=>{try{nonce=(await api('session')).nonce;templates=await api('examples');for(const name of Object.keys(templates)){const o=document.createElement('option');o.value=name;o.textContent=name;$('template').append(o)}selectTemplate();invalidTemplates=await api('invalid-examples');for(const name of Object.keys(invalidTemplates)){const o=document.createElement('option');o.value=name;o.textContent=name;$('invalid-template').append(o)}$('invalid-load').disabled=false;const caps=await api('capabilities');$('ready').textContent='CPU · '+(caps.real_fluid_ready?'Real fluids ready':'Real fluids unavailable')+' · '+(caps.video_ready?'Video ready':'Video unavailable')}catch(e){status(e.message)}})();
 
 function addHistory(id,rev){history.push(id);const o=document.createElement('option');o.value=id;o.textContent='Revision '+rev+' · '+id.slice(0,8);$('history').append(o);$('compare-run').append(o.cloneNode(true))}
 const fmt=x=>typeof x==='number'?Number(x.toPrecision(7)).toString():x??'—';
