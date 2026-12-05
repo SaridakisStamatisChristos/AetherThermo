@@ -6,3 +6,5 @@ input[type=checkbox]{width:auto;margin:0 6px 0 0;vertical-align:middle}#residual
 @media(max-width:640px){aside,section{padding:10px}#figure{max-height:55vh}#liveplot svg{min-height:180px}#state-table,#balance-table{max-width:100%;overflow-x:auto}}
 
 #schematic svg {width:100%;height:auto;max-height:180px}
+
+#convergence-plot svg{width:100%;height:auto;max-height:300px}#model-diagnostics button{font-size:12px;padding:5px 8px}

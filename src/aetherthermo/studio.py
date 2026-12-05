@@ -84,9 +84,17 @@ class JobManager:
                     try:
                         import os
                         j["final"].parent.mkdir(parents=True,exist_ok=True)
-                        os.replace(j["stage"],j["final"])
                         manifest=j["stage"].with_suffix(".manifest.json")
-                        if manifest.exists():os.replace(manifest,j["final"].with_suffix(".manifest.json"))
+                        final_manifest=j["final"].with_suffix(".manifest.json")
+                        if j["final"].exists() or (manifest.exists() and final_manifest.exists()):
+                            raise FileExistsError("immutable job destination already exists")
+                        published_manifest=False
+                        try:
+                            if manifest.exists():os.replace(manifest,final_manifest);published_manifest=True
+                            os.replace(j["stage"],j["final"])
+                        except OSError:
+                            if published_manifest:final_manifest.unlink(missing_ok=True)
+                            raise
                         j["state"]="completed"
                     except OSError as exc:j["state"]="failed";j["message"]=str(exc)
                 else:j["state"]="failed";j["message"]="worker failed"

@@ -27,8 +27,8 @@ The gallery is generated from qualified SDK output by `python tools/gallery.py`,
 | Processes | Isothermal, isochoric, isobaric, adiabatic and polytropic paths; first and second laws; pumps, turbines, compressors, heat addition/rejection and throttles |
 | Cycles | Otto, Brayton, Rankine and vapor-compression refrigeration; signed duties, work, efficiency/COP and state diagrams |
 | Heat transfer | Planar/radial multilayer walls, films/contact resistance, lumped bodies, conservative 1D slab, parallel/counterflow exchanger profiles |
-| Workstation | 18 editable experiments, revision history, reference-aware overlays, linked state selection, timeline playback, negative fixtures, dark/light modes |
-| Publishing | SVG, PNG, CSV, NPZ, JSON, H.264 MP4, portrait/landscape, transparent stills, per-frame hashes, media-inclusive verified bundles and portable neutral exchange |
+| Workstation | 18 editable experiments, revision history, reference-aware overlays, linked state selection, timeline playback, interactive slab refinement, diagnostic-to-input navigation, negative fixtures, dark/light modes |
+| Publishing | SVG, PNG, CSV, NPZ, JSON, H.264 MP4, portrait/landscape, transparent stills, per-frame hashes, media-inclusive verified bundles and schema-verified neutral exchange |
 
 ![Architecture](docs/graphics/architecture.svg)
 
@@ -100,7 +100,7 @@ aetherthermo convergence slab
 aetherthermo render result --scene cycle-pv --width 1080 --height 1920 --transparent --out portrait.png
 ```
 
-Render and video commands return JSON manifests; save stdout to a file to supply `aetherthermo export result --out media-bundle --media portrait.png=portrait-manifest.json`. Comparison uses the same canonical SI values; incompatible reference conventions are explicitly flagged. The slab convergence command compares coarse and fine cell averages and reports sensitivity, not certified discretization error.
+Render and video commands return JSON manifests; save stdout to a file to supply `aetherthermo export result --out media-bundle --media portrait.png=portrait-manifest.json`. Comparison uses the same canonical SI values; incompatible reference conventions are explicitly flagged. The slab convergence command and browser's Compare two grid resolutions button compare coarse and fine cell averages and report sensitivity, not certified discretization error. Neutral ecosystem exchange is available via `aetherthermo neutral-export result --consumer MathStudio --out packet.json` and `aetherthermo neutral-verify packet.json`. Native adapter compatibility is not claimed.
 
 ## Scientific integrity
 

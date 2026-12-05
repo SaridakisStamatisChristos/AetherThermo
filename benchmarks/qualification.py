@@ -1,5 +1,6 @@
 """Handoff-sized workloads; budgets are targets, not claims about runner hardware."""
-import json,platform,sys,os,statistics,time,subprocess,tempfile,cProfile,pstats,io,math,contextlib
+import json,platform,sys,os,statistics,time,subprocess,tempfile,cProfile,pstats,io,math,contextlib,threading
+import psutil
 from pathlib import Path
 import numpy as np
 from aetherthermo.contracts import FluidSpec
@@ -19,7 +20,7 @@ def cpu():
     return platform.processor() or platform.machine()
 
 def measure(fn,n,budget):
-    fn()
+    fn();fn()
     samples=[]
     for _ in range(n):
         t=time.perf_counter();fn();samples.append(time.perf_counter()-t)
@@ -90,6 +91,13 @@ def workload(name):
             a=exchanger_duty(ch,cc,ua,th,tc);assert a.valid.all()
             assert np.allclose(a.values["heat_rate"],ch*(th-a.values["T_hot_out"]))
         yield run,7,2.
+    elif name.startswith("cycle_"):
+        kind=name.removeprefix("cycle_")
+        exp=template(kind)
+        def run():
+            result=run_experiment(exp);assert result["qualified"]
+            assert all(x["passed"] for x in result["values"]["residuals"])
+        yield run,7,3.
     elif name in ("png_1920x1080","video_300_frames_1280x720"):
         result=run_experiment(template("otto"));assert result["qualified"]
         with tempfile.TemporaryDirectory() as d:
@@ -113,15 +121,33 @@ def workload(name):
 def main():
     if "--workload" in sys.argv:
         name=sys.argv[sys.argv.index("--workload")+1]
-        with workload(name) as (fn,n,budget):
-            # A fresh process per workload prevents a prior larger workload contaminating peak RSS.
-            report=measure(fn,n,budget)
-            report["peak_rss"]=peak_rss()
+        process=psutil.Process();stop=threading.Event();tree_peak=[0];samples=[0]
+        def monitor():
+            while not stop.is_set():
+                try:members=[process,*process.children(recursive=True)]
+                except psutil.Error:members=[process]
+                total=0
+                for member in members:
+                    try:total+=member.memory_info().rss
+                    except psutil.Error:pass
+                tree_peak[0]=max(tree_peak[0],total);samples[0]+=1
+                stop.wait(.02)
+        worker=threading.Thread(target=monitor,daemon=True);worker.start()
+        try:
+            with workload(name) as (fn,n,budget):
+                # Fresh process per workload prevents prior workloads contaminating peak RSS.
+                report=measure(fn,n,budget)
+                report["peak_rss"]=peak_rss()
+        finally:stop.set();worker.join()
+        report["sampled_process_tree_peak_rss"]={"bytes":tree_peak[0],"samples":samples[0],"interval_s":.02,"method":"sum of live process-tree RSS sampled every 20 ms; approximate observed peak, shared pages may be counted twice"}
         print(json.dumps(report,indent=2));return
     report={"cpu":cpu(),"logical_cores":os.cpu_count(),"platform":platform.platform(),"python":sys.version,"numpy":np.__version__,"workloads":{},
             "direct_provider_scope":"1000 identical T,p pairs; T,p,rho,v,h,u,s,cp,cv,Q,phase agree; direct baseline checks enthalpy closure, wrapper additionally stores provenance and per-input residuals. No total-work speedup claimed.",
-            "memory_scope":"Per isolated process high-water mark including imports and warmup; external encoder memory excluded."}
+            "memory_scope":"Exact process high-water mark plus sampled process-tree RSS including encoder; shared pages may be counted twice.",
+            "physical_cores":psutil.cpu_count(logical=False),"memory_total_bytes":psutil.virtual_memory().total,"cpu_frequency_mhz":psutil.cpu_freq()._asdict() if psutil.cpu_freq() else None,
+            "thread_environment":{k:os.environ.get(k) for k in ("OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","MKL_NUM_THREADS","NUMEXPR_NUM_THREADS")},"blas":np.show_config(mode="dicts"),"versions":{k:__import__("importlib.metadata",fromlist=["version"]).version(k) for k in ("numpy","scipy","CoolProp","matplotlib","psutil")}}
     names=["ideal_100000_Tp","heos_1000_Tp","direct_heos_1000_Tp","forward_slab","backward_slab","exchanger_10000_duty_only","png_1920x1080"]
+    names.extend("cycle_"+k for k in ("otto","brayton","rankine","refrigeration"))
     if "--video" in sys.argv:names.append("video_300_frames_1280x720")
     with workload("provider_equivalence") as (check,_,__):check()
     report["provider_equivalence_passed"]=True
