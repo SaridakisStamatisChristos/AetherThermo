@@ -1,0 +1,73 @@
+"""Signed balances: heat into system, work out of system."""
+import math
+from .contracts import DomainError, number, compatible, residual, NumericalPolicy
+from .properties import state
+
+def closed_balance(delta_u, heat, work, delta_s=None, boundary_T=None):
+    energy=residual("Q-W-dU",[heat,-work,-delta_u],"J")
+    sg=None
+    if delta_s is not None and boundary_T is not None:
+        sg=number(delta_s,"entropy")-heat/number(boundary_T,"boundary T",positive=True)
+    return dict(energy=energy,entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-8 else "SECOND_LAW_VIOLATION"))
+
+def steady_balance(inlets,outlets,heat=0.,work=0.,boundary_T=None):
+    if not inlets or not outlets: raise DomainError("inlets and outlets required")
+    base=inlets[0][1]
+    for m,s in inlets+outlets:
+        number(m,"mass flow",positive=True);compatible(base,s)
+    mi=[m for m,s in inlets]; mo=[m for m,s in outlets]
+    mass=residual("mass",mi+[-m for m in mo],"kg/s")
+    energy=residual("steady energy",[heat,-work]+[m*s["h"] for m,s in inlets]+[-m*s["h"] for m,s in outlets],"W",NumericalPolicy(1e-6))
+    sg=math.fsum([m*s["s"] for m,s in outlets]+[-m*s["s"] for m,s in inlets])
+    if heat!=0: sg=None if boundary_T is None else sg-heat/number(boundary_T,"boundary T",positive=True)
+    return dict(mass=mass,energy=energy,entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-7 else "SECOND_LAW_VIOLATION"))
+
+def closed_process(fluid,T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None):
+    if fluid.backend!="ideal": raise DomainError("closed path requires ideal model")
+    a=state(fluid,T=T,p=p)
+    m=number(mass,"mass",positive=True)
+    if kind=="isochoric":
+        if ratio!=1: raise DomainError("isochoric volume ratio must be 1")
+        b=state(fluid,T=number(T2,"T2",positive=True),v=a["v"])
+        w=0.
+        path=[state(fluid,T=T+(T2-T)*i/64,v=a["v"]) for i in range(65)]
+    else:
+        ratio=number(ratio,"volume ratio",positive=True)
+        exponents={"isothermal":1.,"isobaric":0.,"adiabatic":a["gamma"],"polytropic":number(n,"n")}
+        if kind not in exponents: raise DomainError("unsupported path")
+        n=exponents[kind]; l=math.log(ratio); z=(1-n)*l
+        if abs(z)>700: raise DomainError("path overflow","OUT_OF_DOMAIN")
+        b=state(fluid,T=T*math.exp(z),v=a["v"]*ratio)
+        w=m*fluid.R*T*(l if n==1 else math.expm1(z)/(1-n))
+        path=[state(fluid,T=T*math.exp(z*i/64),v=a["v"]*math.exp(l*i/64)) for i in range(65)]
+    du=m*(b["u"]-a["u"]); ds=m*(b["s"]-a["s"])
+    q=0. if kind=="adiabatic" else du+w
+    return dict(states=[a,b],path=path,heat=q,work=w,delta_u=du,delta_s=ds,balance=closed_balance(du,q,w,ds),basis="J",assumption="quasi-static ideal gas")
+
+def component(fluid, inlet, p_out, kind, eta=1.,T_out=None):
+    p_out=number(p_out,"outlet p",positive=True)
+    compatible(inlet, state(fluid,**inlet["pair"]))
+    h=inlet["h"]; p=inlet["p"]
+    if kind in ("turbine","compressor","pump"):
+        eta=number(eta,"eta",positive=True)
+        if eta>1 or (kind=="turbine" and p_out>=p) or (kind!="turbine" and p_out<=p):
+            raise DomainError("invalid efficiency or pressure direction")
+        if kind=="pump" and inlet["phase"]!="liquid" and inlet["Q"]!=0: raise DomainError("pump requires liquid inlet")
+        if kind=="compressor" and inlet["phase"] not in ("gas","supercritical_gas","ideal_gas_model") and inlet["Q"]!=1: raise DomainError("compressor requires vapor inlet")
+        iso=state(fluid,p=p_out,s=inlet["s"])
+        dh=iso["h"]-h
+        if (kind=="turbine" and dh>=0) or (kind!="turbine" and dh<=0): raise DomainError("wrong isentropic enthalpy change")
+        out=state(fluid,p=p_out,h=h+(eta*dh if kind=="turbine" else dh/eta))
+        q=0.; w=h-out["h"]
+    elif kind=="throttle":
+        if p_out>=p: raise DomainError("throttle requires pressure drop")
+        out=state(fluid,p=p_out,h=h); q=w=0.
+    elif kind in ("heater","cooler"):
+        if p_out!=p: raise DomainError("heater/cooler requires constant pressure")
+        out=state(fluid,p=p,T=number(T_out,"T_out",positive=True)); q=out["h"]-h; w=0.
+        if (kind=="heater" and q<=0) or (kind=="cooler" and q>=0): raise DomainError("wrong heat direction")
+    else: raise DomainError("unsupported component")
+    check=steady_balance([(1.,inlet)],[(1.,out)],q,w)
+    if not check["energy"]["passed"] or check["entropy_status"]=="SECOND_LAW_VIOLATION":
+        raise DomainError("component balance failed","NOT_QUALIFIED")
+    return dict(kind=kind,inlet=inlet,outlet=out,heat=q,work=w,balance=check,basis="J/kg",path_type="schematic")
