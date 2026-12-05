@@ -1,27 +1,31 @@
 {
   "schema_version": "1.0",
-  "release": "FUNCTIONAL_CANDIDATE_MATRIX_GREEN_STRICT_ACCEPTANCE_PARTIAL",
+  "release": "SOURCE_RELEASE_1.0.0_OWNER_AUTHORIZED_STRICT_HANDOFF_PARTIAL",
   "gates": [
     {
       "id": "A1",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Native core and studio wheelhouse installs, actual SHA-256 lock and notice/native-library inventories. Ubuntu 3.12 manifest contains 46 packages and identifies notices for 45; CoolProp upstream MIT license is known but its wheel notice absent from inventory. Bundled third-party redistribution review remains.",
+      "note": "Source-release admission: pinned direct dependencies, fresh native core/studio installations, hash-locked platform resolution, actual wheel metadata, CycloneDX component inventory, and version-pinned notice registry. License exceptions recorded; combined-wheelhouse redistribution not approved.",
       "dependencies": [],
       "command": "python -m pytest -q --junitxml=qualification.xml; applicable native installation/offline/browser/video/benchmark steps"
     },
     {
       "id": "A2",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -36,16 +40,18 @@
     },
     {
       "id": "A3",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Discriminated experiment, embedded project/result and scene schemas, typed diagnostics, zero enthalpy/undefined derivatives, reference checks and 23 mixed schema fixtures passed. Result values are still a generic object rather than a fully discriminated field-level schema.",
+      "note": "Model-discriminated result and experiment schemas, all 18 example payloads and malformed variants, typed balance terms and property masks; finite canonical input, reference incompatibility and adversarial schema tests passed.",
       "dependencies": [
         "A1",
         "A2"
@@ -54,16 +60,18 @@
     },
     {
       "id": "A4",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Fresh isolated core-only wheel, real doctor and clean-path installed CLI, all 18 gallery CLI runs, partial-domain exit and unsupported backend diagnostic. Explicit independent installed help/invalid-JSON/exit-4 matrix not fully traced.",
+      "note": "Actual installed executable from clean path with spaces; help, doctor, structural validate, invalid JSON exit 2, unsupported models exit 4, missing file exit 5, partial exit, all gallery runs, and isolated hash-locked core-only installation.",
       "dependencies": [
         "A1",
         "A3"
@@ -72,16 +80,18 @@
     },
     {
       "id": "A5",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "CAS, concurrent save conflict, injected write failure, migration byte-preserving backup and unsupported-major rejection, recovery, 10000 binary64 values/masks, canonical identity, cross-platform traversal rejection. Actual native symlink/reparse escape and migration interruption tests not fully traced.",
+      "note": "CAS and immutable run hashes, concurrent conflict, atomic recovery and migration fault injection, real native symlink/junction containment, object-array rejection, 10,000 numeric values/masks and deterministic CSV/NPZ bundle roundtrip.",
       "dependencies": [
         "A2",
         "A3",
@@ -92,8 +102,10 @@
     {
       "id": "B1",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -111,8 +123,10 @@
     {
       "id": "B2",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -132,8 +146,10 @@
     {
       "id": "B3",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -150,8 +166,10 @@
     {
       "id": "B4",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -169,8 +187,10 @@
     {
       "id": "B5",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -190,8 +210,10 @@
     {
       "id": "C1",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -209,8 +231,10 @@
     {
       "id": "C2",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -228,8 +252,10 @@
     {
       "id": "C3",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -248,8 +274,10 @@
     {
       "id": "C4",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -268,8 +296,10 @@
     {
       "id": "C5",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -290,8 +320,10 @@
     {
       "id": "D1",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -310,8 +342,10 @@
     {
       "id": "D2",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -330,8 +364,10 @@
     {
       "id": "D3",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -352,8 +388,10 @@
     {
       "id": "D4",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -372,8 +410,10 @@
     {
       "id": "D5",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -393,16 +433,18 @@
     },
     {
       "id": "E1",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Browser workflows, origin/host/nonce, CAS, worker cap, cancellation and timeout reaping, exact invalid-fixture run and early lock now verified. Broader stale-response/interleaving matrix remains.",
+      "note": "Native bounded workers, cancel/deadline and API security, 18 actual browser and CLI experiments, stale comparison clear regression, guarded render and project operations, offline Chromium requests test.",
       "dependencies": [
         "A3",
         "A4",
@@ -417,16 +459,18 @@
     },
     {
       "id": "E2",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Reference-aware overlay executed in Chromium, P–v/T–s/p–h, linked state selection, portrait PNG/SVG rendered. Actual Otto screenshot inspected; reduced static-plot text remains small. Full cycle-by-cycle portrait visual/axis audit not done.",
+      "note": "All four cycles tested against actual plotted coordinates in P-v/T-s/p-h, line styles, state IDs, clipping bounds and invalid gaps; Otto work integral and escaped malicious title. Actual 1080x1920 portraits and 1280x720 Otto screenshot visually inspected from Ubuntu 3.12 artifact; some small text at reduced scales remains usability work.",
       "dependencies": [
         "B4",
         "B5",
@@ -438,16 +482,18 @@
     },
     {
       "id": "E3",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Physical slab field/profile, thermal plots, residual plot, flux signs, two-grid sensitivity CLI and narrow-screen/keyboard smoke. Actual slab screenshot inspected. Full interactive convergence panel, diagnostic links and constant-field visual audit remain.",
+      "note": "Slab profiles and field bounds, constant field, residuals, interactive two-grid sensitivity, actual input-linked instability diagnostic, keyboard and narrow screen smoke. Actual 1920x1080 slab screenshot inspected; no claim of certified discretization error.",
       "dependencies": [
         "D1",
         "D2",
@@ -459,16 +505,18 @@
     },
     {
       "id": "E4",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Two actual 60-frame videos each lane, frame hashes and reveal, FFprobe, cancellation, portrait transparent still and manifest. Separate 300-frame video benchmark passed on Ubuntu 3.12. Actual MP4 playback/portrait visual inspection not performed.",
+      "note": "Native 60-frame thermal and cycle MP4s on all four lanes; FFprobe, actual frame map and clock, cancellation, immutable destinations, transparent PNG and SVG; inspected decoded frames at 0,1,1.9 seconds of both videos. 300-frame workload executed on Ubuntu 3.12.",
       "dependencies": [
         "E2",
         "E3",
@@ -479,8 +527,10 @@
     {
       "id": "E5",
       "status": "VERIFIED",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
@@ -500,15 +550,17 @@
     {
       "id": "F1",
       "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "All four native installers idempotent and hash-locked no-index wheel installation, fresh core smoke, MIT included in wheel; notice inventory captured. Full bundled third-party redistribution review remains.",
+      "note": "Source distribution accepted: original MIT source, installers and dependency declarations; fresh native installs, idempotency, exact wheel hashes, OS-network-disabled studio install/render on Linux, core-only installation. Combined third-party binary redistribution review deliberately deferred; no bundled wheelhouse release assets.",
       "dependencies": [
         "A1",
         "A4",
@@ -518,16 +570,18 @@
     },
     {
       "id": "F2",
-      "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "status": "VERIFIED",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Neutral five-consumer payloads, portable masks and units, strict inventory and media manifest/tamper check, CLI/SDK; actual figure-inclusive bundle tested, video-inclusive roundtrip and full neutral schema audit not independently exercised. Native adapters explicitly unverified.",
+      "note": "Headless installed experiments, typed neutral consumer packets for five consumers, canonical SHA, pressure basis, SI masks and energy units; PNG/video-inclusive bundles verified and tamper rejected. Native neighboring adapters remain explicitly unverified as required by handoff.",
       "dependencies": [
         "A4",
         "A5",
@@ -542,15 +596,17 @@
     {
       "id": "F3",
       "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Exact-candidate matrix 4/4 green, 176 tests each, Linux isolated replay twice, real Chromium/FFmpeg, Windows native worker tests and scoped Ruff/mypy. Mypy covers batch module only; comprehensive static/security and child encoder lifetime audit remains.",
+      "note": "All four lanes green at exact code SHA, 225 tests each, OS network isolation, native installers, real browser/FFmpeg, adversarial tests and pinned actions. Ruff fatal checks and batch-module mypy passed. Broad static type analysis and exhaustive forced-termination encoder descendants are not certified.",
       "dependencies": [
         "E1",
         "E5",
@@ -562,15 +618,17 @@
     {
       "id": "F4",
       "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Named CPU and all seven measured Ubuntu 3.12 workload targets met, seven samples per cheap workload, three video repetitions, IQR and earlier raw gallery/RSS. Per-workload peak memory and equivalent full-property direct-provider baseline remain unverified.",
+      "note": "Actual named CPU, 12 Ubuntu 3.12 workload targets met, cold CLI target met, seven repeats for cheap workloads, 3 video repeats, IQR/p95 when meaningful, isolated RSS and sampled process-tree memory. Direct baseline agrees on 11 selected physical outputs, not every wrapper derivative/provenance operation. No total-work speedup claimed. Other lane raw benchmark artifacts preserved.",
       "dependencies": [
         "B5",
         "D3",
@@ -585,15 +643,17 @@
     {
       "id": "F5",
       "status": "PARTIAL",
-      "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
+      "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
       "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506",
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541567060",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Integrated matrix green, original code MIT and graphical README, all 30 ledger entries reconciled. Strict 30/30 gate not satisfied; no user-approved deviations, release tag or merge authorized. Functional development candidate, not full v1.0 qualification.",
+      "note": "Owner authorized v1.0.0 source-only publication following four-lane green code qualification. Strict all-gate closure not claimed: F1/F3/F4 limitations retained, F5 records source release decision. Release-version metadata and publication workflow must qualify on main before creating source release.",
       "dependencies": [
         "F1",
         "F2",
@@ -607,48 +667,49 @@
   "decisions": [
     "Use compact modules rather than proposed nested packages; preserve dependency direction",
     "No G–L implementation",
-    "User authorized MIT selection for original code; no merge or tag authorized.",
     "Closure scope remains A–F only; G–L master handoff preserved unchanged.",
-    "Keep version 0.1.0; original MIT, no release or merge without owner authority.",
-    "Scope VERIFIED labels to listed admission domains and actual acceptance evidence, not broad certification."
+    "Scope VERIFIED labels to listed admission domains and actual acceptance evidence, not broad certification.",
+    "Owner explicitly approved normal merge and v1.0.0 source-only release; retain MIT and exclude combined third-party binary/wheelhouse publication.",
+    "Preserve exact qualified code SHA and run; release metadata revision requalified on main before tag/release creation.",
+    "No strict 30/30 certification, native adapter claim, bundled binary clearance, or G–L implementation."
   ],
-  "evidence_note": "Exact code candidate qualified on all four lanes. 704 test executions and two additional isolated Linux replays. Scoped 173 passed. Documentation-only evidence update does not alter qualified code. No blanket 30/30 or v1.0 claim.",
+  "evidence_note": "Exact 0.1.0 code candidate qualified: 900 test executions plus two Linux isolated replays; scoped 221 passed. 26 VERIFIED / 4 PARTIAL in original strict handoff. Source release is owner-authorized and narrower than binary-distribution certification. Version metadata bump does not change scientific algorithms; main workflow requalifies the release revision.",
   "integrated": {
-    "candidate_sha": "368ebe72e23019ca5eaf5cc1ee6b8b5447d69069",
-    "url": "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643",
+    "candidate_sha": "ecaa365a512af4fb200a5fcb2cb9a0715b7c4315",
+    "url": "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887",
     "observed_complete": true,
     "lanes": [
       {
-        "name": "qualify (ubuntu-24.04, 3.11)",
-        "job_id": 145758440382,
-        "artifact_id": 15944137275,
+        "name": "windows-latest, 3.12",
+        "job_id": 145770694581,
+        "artifact_id": 15945559368,
         "status": "completed",
         "conclusion": "success",
-        "tests_passed": 176
+        "tests_passed": 225
       },
       {
-        "name": "qualify (ubuntu-24.04, 3.12)",
-        "job_id": 145758440770,
-        "artifact_id": 15944611791,
+        "name": "ubuntu-24.04, 3.11",
+        "job_id": 145770694786,
+        "artifact_id": 15945962939,
         "status": "completed",
         "conclusion": "success",
-        "tests_passed": 176
+        "tests_passed": 225
       },
       {
-        "name": "qualify (windows-latest, 3.11)",
-        "job_id": 145758440735,
-        "artifact_id": 15943479553,
+        "name": "ubuntu-24.04, 3.12",
+        "job_id": 145770694821,
+        "artifact_id": 15946580504,
         "status": "completed",
         "conclusion": "success",
-        "tests_passed": 176
+        "tests_passed": 225
       },
       {
-        "name": "qualify (windows-latest, 3.12)",
-        "job_id": 145758440652,
-        "artifact_id": 15944542463,
+        "name": "windows-latest, 3.11",
+        "job_id": 145770694828,
+        "artifact_id": 15945852813,
         "status": "completed",
         "conclusion": "success",
-        "tests_passed": 176
+        "tests_passed": 225
       }
     ]
   }

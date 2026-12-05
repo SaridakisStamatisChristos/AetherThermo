@@ -11,13 +11,13 @@
 
 A local, offline-capable scientific laboratory for thermodynamic states, engineering cycles and heat transfer. Compute with CoolProp, NumPy and SciPy; edit, inspect, compare and publish experiments without a cloud service or GPU.
 
-**Status:** functional development candidate (0.1.0). [Integrated native qualification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643) passed all four Windows/Ubuntu Python lanes at code commit `368ebe7` (176 tests each, 704 executions). [Scoped verification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47546911156) passed 173 tests. The [acceptance ledger](docs/evidence-ledger.json) records remaining strict handoff gaps; no full v1.0 qualification claimed. See [measured evidence](docs/closure-evidence.md).
+**Version:** 1.0.0 (source-only release). [Final code qualification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887) passed all four Windows/Ubuntu Python lanes at code commit `ecaa365` (225 tests each, 900 executions); [scoped verification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506) passed 221 tests. See [release notes](CHANGELOG.md), [acceptance ledger](docs/evidence-ledger.json) and [measured evidence](docs/closure-evidence.md). Source publication is narrower than strict bundled-binary qualification.
 
 ## Scientific gallery
 
 ![Computed scientific diagrams](docs/graphics/gallery.svg)
 
-The gallery is generated from qualified SDK output by `python tools/gallery.py`, not a mockup. State and heat-transfer arrays are computed locally. See the [CI artifacts](https://github.com/SaridakisStamatisChristos/AetherThermo/actions) for actual browser captures, wheel manifests and test evidence. [Download the actual candidate screenshots and evidence ZIP](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47547216643/artifacts/15944611791).
+The gallery is generated from qualified SDK output by `python tools/gallery.py`, not a mockup. State and heat-transfer arrays are computed locally. See the [CI artifacts](https://github.com/SaridakisStamatisChristos/AetherThermo/actions) for actual browser captures, wheel manifests and test evidence. [Download the actual candidate screenshots and evidence ZIP](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887/artifacts/15946580504).
 
 ## What you can do
 
@@ -117,4 +117,4 @@ The [master handoff](docs/Master-Implementation-Handoff.md) preserves A–L. [Ev
 
 ## License
 
-Original code: [MIT](LICENSE). Third-party libraries and reference sources retain their respective terms. No proprietary REFPROP dependency.
+Original code: [MIT](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md) and upstream terms apply separately. No proprietary REFPROP dependency. Release assets are source only; generate a platform-specific wheelhouse locally if needed.

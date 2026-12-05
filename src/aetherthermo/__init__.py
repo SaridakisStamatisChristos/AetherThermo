@@ -6,7 +6,7 @@ from .storage import export_bundle, verify_bundle
 from .exchange import neutral_exchange, verify_neutral
 from .scene import SceneSpec
 from .units import Quantity
-__version__="0.1.0"
+__version__="1.0.0"
 def render_scene(*args,**kwargs):
     from .render import render_scene as render
     return render(*args,**kwargs)

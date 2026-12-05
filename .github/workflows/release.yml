@@ -88,3 +88,34 @@ jobs:
             screenshots/*.mp4
             screenshots/*-video.json
             docs/graphics/gallery.svg
+
+  publish-source-v1:
+    # One-time owner-authorized source publication, only after all main matrix jobs pass.
+    needs: qualify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && success()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: source-release-v1.0.0
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Publish only approved version, no binary assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import tomllib; assert tomllib.load(open("pyproject.toml","rb"))["project"]["version"] == "1.0.0"'
+          test -f docs/release-v1.0.0.md
+          if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v1.0.0 already published; do not modify it."
+            exit 0
+          fi
+          if git ls-remote --exit-code --tags origin refs/tags/v1.0.0 >/dev/null 2>&1; then
+            echo "Existing tag without release; refusing to publish an ambiguous revision." >&2
+            exit 1
+          fi
+          gh release create v1.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "AetherThermo v1.0.0" --notes-file docs/release-v1.0.0.md

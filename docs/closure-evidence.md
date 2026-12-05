@@ -72,3 +72,19 @@ Observed Ubuntu 3.12 [artifact 15944611791](https://github.com/SaridakisStamatis
 Seven repetitions for cheap workloads, three for video. Not speedup claims; actual benchmark raw samples and IQR retained in artifact. Per-workload memory and equivalent complete provider baseline are still not certified. Visual inspection of actual Otto and slab screenshots confirms charts, editable inspector, history, time slider and residual table; small static plot labels at 1280 and below-fold content remain. No actual portrait/video visual review claimed.
 
 Acceptance ledger: 17 VERIFIED / 13 PARTIAL. The integrated matrix passed; strict handoff closure is not synonymous with passing CI. No release tag or merge.
+
+## Source release decision and final code qualification
+
+Exact qualified code candidate `ecaa365a512af4fb200a5fcb2cb9a0715b7c4315`: [221 scoped tests](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47550740506); [four integrated lanes](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887) each with 225 passing tests (900 executions), plus two isolated Linux replay passes. Ubuntu 3.12 [evidence archive](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887/artifacts/15946580504) inspected, including actual portrait plots and sampled decoded frames at 0, 1, 1.9 seconds of both MP4s; animation progression and axes visible, small text at reduced scales remains a usability limitation. 
+
+Observed artifact SHA-256:
+- wheel: `f95e9847a1290b0a98a96e7386f04f30f03211239a0069ef5dbad989051faec0`
+- wheelhouse manifest: `d78e14c46ad3d4a8545130936212a6e60d0d47be6e00dc112212a54c0f2de592`
+- SBOM: `5f83d22499bc47ddea7f44b57f070846ee91b70cb1e62d84a3803499dba1ac46`
+- qualification XML: `32a2c2d1747fef89112694507463de211d6a23637648dbc8c112230818c8c0b5`
+- qualification benchmarks: `e8d21e02da2daf5fe81fb8b18200c98ff7d7ee98a357efe4d7403d3e9ad3dad3`
+- cold CLI: `98f7653dc9361c717c74de3c8f235e875ae05191092ff220d4f9f86c5c860c01`
+
+AMD EPYC 9V74 CPU, Ubuntu 3.12: 100k ideal states 12.98 ms; 1k HEOS states 3.669 s; direct selected physical-output baseline 3.519 s; explicit slab 35.63 ms, implicit 24.04 ms; 10k exchanger duties 1.053 ms; Full HD PNG 216.38 ms; Otto 13.85 ms, Brayton 14.10 ms, Rankine 7.08 ms, refrigeration 25.79 ms; 300-frame MP4 45.71 s. Cold CLI 1.137 s. All 12 reported workload targets and cold CLI target met in this observed artifact. Peak RSS and process-tree sampled estimates reported separately; direct baseline not identical to all wrapper work. 
+
+Source release approved by owner. 26 verified and 4 partial original strict gates; no unsupported 30/30 claim. Combined binary redistribution, broader type/child-process coverage, exact full-output benchmark comparison and strict F5 closure are retained limitations. G–L unchanged.

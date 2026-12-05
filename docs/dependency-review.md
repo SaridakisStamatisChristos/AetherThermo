@@ -27,3 +27,7 @@ Evidence: [baseline artifact](https://github.com/SaridakisStamatisChristos/Aethe
 ## Source notice recovery
 
 The pinned CoolProp v7.1.0 source and identified external dependency license texts are preserved under `third-party/coolprop/`, with source revision/path registry. Wheelhouse generation hashes and copies these supplemental texts. Source inclusion is conservative: presence in the source tree does not establish that a component is compiled into a particular platform wheel. Binary-specific redistribution and fluid data rights still require review; missing source notices are recorded rather than guessed.
+
+## Source-only publication decision
+
+Owner approved source-only v1.0.0; combined dependency wheelhouse and external binaries excluded from release assets. [Final Ubuntu 3.12 inventory](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47551074887/artifacts/15946580504) contains 47 distributions, 10 supplemental notice texts, manifest SHA-256 `d78e14c46ad3d4a8545130936212a6e60d0d47be6e00dc112212a54c0f2de592`, CycloneDX SBOM SHA-256 `5f83d22499bc47ddea7f44b57f070846ee91b70cb1e62d84a3803499dba1ac46`. NIST declaration and missing standalone notice, Eigen source notice gap, and binary/data-specific review retained in registry. No claim that changing original MIT license would remove third-party obligations.

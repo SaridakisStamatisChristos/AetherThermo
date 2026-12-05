@@ -52,7 +52,8 @@
   {
     "source": "https://github.com/usnistgov/multicomplex/tree/39bf9ca52c7882ff0788bb9087c7548ebd8fba4c",
     "unavailable": true,
-    "note": "No license text located at checked standard paths"
+    "note": "Pinned README declares MIT and describes US Government copyright status / foreign rights reserved. Referenced standalone LICENSE not present in the pinned tree. Do not infer full redistribution clearance.",
+    "declaration_source": "https://github.com/usnistgov/multicomplex/blob/39bf9ca52c7882ff0788bb9087c7548ebd8fba4c/README.md#license"
   },
   {
     "source": "https://gitlab.com/libeigen/eigen/-/tree/68f4e58cfacc686583d16cff90361f0b43bc2c1b",
