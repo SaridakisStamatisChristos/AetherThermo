@@ -1,45 +1,108 @@
+<p align="center"><img src="docs/graphics/banner.svg" alt="AetherThermo" width="100%"></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-3a9273"></a>
+  <img alt="Python 3.11–3.12" src="https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776ab">
+  <img alt="Local CPU" src="https://img.shields.io/badge/runtime-local%20CPU-24788d">
+  <a href="https://github.com/SaridakisStamatisChristos/AetherThermo/actions"><img alt="Verification" src="https://img.shields.io/badge/verification-GitHub%20Actions-536c80"></a>
+</p>
+
 # AetherThermo
 
-Local-first thermodynamics and heat-transfer laboratory. **Development candidate, not qualified v1.0.**
+A local, offline-capable scientific laboratory for thermodynamic states, engineering cycles and heat transfer. Compute with CoolProp, NumPy and SciPy; edit, inspect, compare and publish experiments without a cloud service or GPU.
 
-Python 3.11/3.12 · NumPy · SciPy · CoolProp · CPU-only · Windows and Ubuntu targets.
+**Status:** development candidate. The [baseline native qualification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640) passed all four Windows/Ubuntu Python lanes. Later revisions require their own evidence; the [acceptance ledger](docs/evidence-ledger.json) controls release claims.
 
-## Start
+## Scientific gallery
+
+![Computed scientific diagrams](docs/graphics/gallery.svg)
+
+The gallery is generated from qualified SDK output by `python tools/gallery.py`, not a mockup. State and heat-transfer arrays are computed locally. See the [CI artifacts](https://github.com/SaridakisStamatisChristos/AetherThermo/actions) for actual browser captures, wheel manifests and test evidence.
+
+## What you can do
+
+| Laboratory | Capabilities |
+|---|---|
+| Properties | Constant-property ideal air, HEOS Water/CO₂/Nitrogen/R134a, IF97 water, bounded flash pairs and masked sweeps |
+| Processes | Isothermal, isochoric, isobaric, adiabatic and polytropic paths; first and second laws; pumps, turbines, compressors, heat addition/rejection and throttles |
+| Cycles | Otto, Brayton, Rankine and vapor-compression refrigeration; signed duties, work, efficiency/COP and state diagrams |
+| Heat transfer | Planar/radial multilayer walls, films/contact resistance, lumped bodies, conservative 1D slab, parallel/counterflow exchanger profiles |
+| Workstation | 18 editable experiments, revision history, comparison, state selection, timeline, dark/light modes |
+| Publishing | SVG, PNG, CSV, NPZ, JSON, H.264 MP4, verified bundle manifests and portable neutral exchange |
+
+![Architecture](docs/graphics/architecture.svg)
+
+## Install and launch
+
+Requires Python 3.11 or 3.12. FFmpeg and ffprobe are optional for computation, required for video. On Windows (PowerShell):
+
+```powershell
+.\install.ps1
+.\thermo.ps1
+```
+
+On Ubuntu 24.04:
 
 ```bash
 bash install.sh
 bash thermo.sh
 ```
 
-On Windows use PowerShell: `./install.ps1` then `./thermo.ps1`. Open http://127.0.0.1:8772.
+Open [http://127.0.0.1:8772](http://127.0.0.1:8772). Select a template, edit parameters, run, inspect the frozen result, and export the diagram or data.
+
+### Headless workflow
 
 ```bash
 aetherthermo doctor --json
 aetherthermo examples list
 aetherthermo new demo --template otto --out demo
 aetherthermo run demo --out result --json
-aetherthermo render result --scene cycle-ts --out otto.svg
+aetherthermo render result --scene cycle-pv --out otto.svg
+aetherthermo video result --scene cycle-pv --fps 30 --seconds 2 --out otto.mp4
+aetherthermo export result --format bundle --out bundle
+aetherthermo verify bundle
 ```
 
-Install FFmpeg and ffprobe separately to enable MP4; no automatic binary download. Runtime calculations are local, but installation requires package access or a prepared wheelhouse.
+Use the installed environment's executable (`.venv/bin/aetherthermo` or `.venv\Scripts\aetherthermo.exe`) if it is not activated.
 
-## Numerical scope
+```python
+from aetherthermo import FluidSpec, StateRequest, evaluate_state
+from aetherthermo.examples import template
+from aetherthermo import run_experiment
 
-Ideal gas, HEOS pure fluids, IF97 water, quasi-static paths, steady components, Otto/Brayton/Rankine/refrigeration cycles, series conduction, lumped heat capacity, conservative 1D slab and constant-C heat exchangers. Input SI units; heat into system positive, work out positive. Endpoint connectors are schematic. Model limitations and failures must remain visible.
+water = FluidSpec("Water", "IF97", reference_id="provider-default")
+state = evaluate_state(StateRequest(water, (("T", 300.0), ("p", 3e6))))
+cycle = run_experiment(template("rankine"))
+print(state["h"], cycle["values"]["efficiency"])
+```
+
+### Offline installation
+
+On a connected machine with matching OS, architecture and Python minor version:
+
+```bash
+python tools/wheelhouse.py wheelhouse --extras studio
+```
+
+Transfer the complete wheelhouse, set `AETHER_WHEELHOUSE` to its absolute path, and use the native installer. The generated lock specifies every wheel hash and installation uses no index. No network is needed for runtime computation. An unrelated existing virtual environment is never overwritten.
+
+### Recovery
+
+`aetherthermo recover demo` lists validated project checkpoints; `aetherthermo recover demo --out recovered` copies the last valid previous revision to a **new** project, leaving original bytes untouched.
+
+## Scientific integrity
+
+Inputs use absolute SI units; heat into a system and work out of a system are positive. Exact equilibrium paths are distinguished from schematic irreversible component connectors. Unknown entropy production and unsupported properties stay null; invalid sweep rows are masked. Temperature fields use actual cell centers and output times. The engineering models are bounded and illustrative, not certified equipment-design tools.
 
 ## Development and evidence
 
-`python -m pip install '.[studio,test]'` then `python -m pytest`. The [master handoff](docs/Master-Implementation-Handoff.md) preserves A–L and all scientific contracts. [Evidence ledger](docs/evidence-ledger.json) starts open; passing individual tests does not establish full release qualification.
+```bash
+python -m pip install '.[studio,test]'
+python -m pytest -q
+```
 
-No safety-critical equipment certification or industrial design claims. Project license pending owner choice; dependency notices are separate.
+The [master handoff](docs/Master-Implementation-Handoff.md) preserves A–L. [Evidence ledger](docs/evidence-ledger.json) · [Failure and repair log](docs/failures.md) · [Third-party notices](THIRD_PARTY_NOTICES.md). G–L remain future expansion, not advertised functionality. No unmeasured speedup or unsupported readiness claims.
 
-## Offline installation and qualification
+## License
 
-On a connected machine with the same OS, CPU architecture and Python minor version, run
-`python tools/wheelhouse.py wheelhouse --extras studio`. Transfer the complete wheelhouse
-including the generated hash lock and manifest. Set `AETHER_WHEELHOUSE` to its absolute path
-before running the native installer; pip uses no index and verifies every wheel hash.
-The manifest records actual package metadata and wheel hashes; it is not legal clearance.
-The installer refuses an unrelated existing .venv. Browser automation is a test-only extra,
-not a runtime dependency. Runtime network isolation tests block Python socket connections
-and browser requests outside the loopback origin; this is not an OS-level sandbox.
+Original code: [MIT](LICENSE). Third-party libraries and reference sources retain their respective terms. No proprietary REFPROP dependency.
