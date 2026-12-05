@@ -24,7 +24,7 @@ def test_result_shape_and_malformed_payload(name):
     with pytest.raises(DomainError):validate("result",bad)
 
 def test_result_component_and_mask_contract():
-    e=Experiment("steady_component",{"pair":{"T":300,"p":1e5},"p_out":2e5,"kind":"compressor"})
+    e=Experiment("steady_component",{"pair":{"T":300,"p":1e5},"p_out":2e5,"kind":"compressor","mass_flow":2.})
     r=run_experiment(e);assert r["qualified"];validate("result",r)
     r=run_experiment(template("ideal-state"))
     r["values"]["Q"]=None;r["values"]["property_status"]["Q"]="VALID"
