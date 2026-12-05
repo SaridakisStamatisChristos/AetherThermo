@@ -9,6 +9,7 @@ import time
 from urllib.request import urlopen
 import pytest
 from aetherthermo.examples import TEMPLATES
+from aetherthermo.sdk import Experiment
 @pytest.mark.skipif(not os.environ.get("AETHER_REQUIRE_BROWSER"),reason="browser qualification lane only")
 def test_real_browser(tmp_path):
     from playwright.sync_api import sync_playwright,expect
@@ -102,7 +103,7 @@ def test_real_browser(tmp_path):
                 expect(page.locator("#history option")).to_have_count(previous+1,timeout=60000)
                 expect(page.locator("#run")).to_be_enabled(timeout=60000)
                 invalid=json.loads(page.locator("#result").inner_text())
-                assert invalid["input"]==fixture and not invalid["qualified"]
+                assert invalid["input"]==Experiment.from_dict(fixture).to_dict() and not invalid["qualified"]
                 assert invalid["status"]=="INVALID_INPUT" and "unstable" in invalid["diagnostics"][0]["message"]
                 assert not external,external
                 browser.close()

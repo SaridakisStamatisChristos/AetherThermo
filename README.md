@@ -27,8 +27,8 @@ The gallery is generated from qualified SDK output by `python tools/gallery.py`,
 | Processes | Isothermal, isochoric, isobaric, adiabatic and polytropic paths; first and second laws; pumps, turbines, compressors, heat addition/rejection and throttles |
 | Cycles | Otto, Brayton, Rankine and vapor-compression refrigeration; signed duties, work, efficiency/COP and state diagrams |
 | Heat transfer | Planar/radial multilayer walls, films/contact resistance, lumped bodies, conservative 1D slab, parallel/counterflow exchanger profiles |
-| Workstation | 18 editable experiments, revision history, comparison, state selection, timeline, dark/light modes |
-| Publishing | SVG, PNG, CSV, NPZ, JSON, H.264 MP4, verified bundle manifests and portable neutral exchange |
+| Workstation | 18 editable experiments, revision history, reference-aware overlays, linked state selection, timeline playback, negative fixtures, dark/light modes |
+| Publishing | SVG, PNG, CSV, NPZ, JSON, H.264 MP4, portrait/landscape, transparent stills, per-frame hashes, media-inclusive verified bundles and portable neutral exchange |
 
 ![Architecture](docs/graphics/architecture.svg)
 
@@ -84,11 +84,23 @@ On a connected machine with matching OS, architecture and Python minor version:
 python tools/wheelhouse.py wheelhouse --extras studio
 ```
 
-Transfer the complete wheelhouse, set `AETHER_WHEELHOUSE` to its absolute path, and use the native installer. The generated lock specifies every wheel hash and installation uses no index. No network is needed for runtime computation. An unrelated existing virtual environment is never overwritten.
+Transfer the complete wheelhouse, set `AETHER_WHEELHOUSE` to its absolute path, and use the native installer. The generated lock specifies every wheel hash and installation uses no index. No network is needed for runtime computation. You can also pass the wheelhouse explicitly: `bash install.sh --wheelhouse /path/to/wheelhouse` or `./install.ps1 -Wheelhouse C:\\wheelhouse`. An unrelated existing virtual environment is never overwritten.
 
 ### Recovery
 
 `aetherthermo recover demo` lists validated project checkpoints; `aetherthermo recover demo --out recovered` copies the last valid previous revision to a **new** project, leaving original bytes untouched.
+
+### Further headless workflows
+
+```bash
+aetherthermo state --fluid ideal::Air --pair 'T=32 degF,p=2 bar'
+aetherthermo migrate old-experiment.json --out migrated
+aetherthermo new slab --template slab-sine --out slab
+aetherthermo convergence slab
+aetherthermo render result --scene cycle-pv --width 1080 --height 1920 --transparent --out portrait.png
+```
+
+Render and video commands return JSON manifests; save stdout to a file to supply `aetherthermo export result --out media-bundle --media portrait.png=portrait-manifest.json`. Comparison uses the same canonical SI values; incompatible reference conventions are explicitly flagged. The slab convergence command compares coarse and fine cell averages and reports sensitivity, not certified discretization error.
 
 ## Scientific integrity
 

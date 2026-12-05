@@ -48,3 +48,7 @@ See [evidence ledger](evidence-ledger.json) for all 30 requirements, sources and
 ## Consolidated A–F repair cycle
 
 New implementation: bare-v1 migration with byte-preserved backup; original quantity metadata; typed balances, bounded sweep deadlines and chunks; independent cycle topology/state checks; full publication layouts and media-inclusive bundles; browser overlay, diagnostics, playback, invalid fixtures and ordered schematic; two-grid refinement sensitivity; vector kernels for admitted ideal T,p and exchanger duties; bundled notice inventory, fixed workload benchmarks and explicit wheelhouse installer arguments. The qualification matrix must run on the new candidate; prior green results do not qualify it. The vector duty kernel does not claim spatial-profile equivalence.
+
+## Current repair qualification
+
+The integrated run 47545659145 passed 175/176 tests on both Ubuntu lanes; both Windows lanes passed 174/176. Browser visibility assertion on a vertical physical path and sweep clock quantization were the defects. The follow-up scoped run 47546304844 exposed an invalid-fixture selection/run race. Repaired in 55c675f; regression now asserts the normalized canonical fixture, new run history, and exact instability diagnostic. The original matrix remains failed evidence; a new integrated matrix is required.
