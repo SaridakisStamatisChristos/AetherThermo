@@ -67,7 +67,7 @@ def main():
                 path.unlink(missing_ok=True)
                 path.with_suffix(".manifest.json").unlink(missing_ok=True)
                 info=video(result,SceneSpec(width=1280,height=720),path,30,10)
-                assert info["frame_count"]==300
+                assert info["frames"]==300
             w["video_300_frames_1280x720"]=measure(movie,3,180.)
     print(json.dumps(report,indent=2))
 if __name__=="__main__":main()

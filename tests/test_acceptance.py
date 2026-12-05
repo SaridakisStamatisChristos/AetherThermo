@@ -168,3 +168,12 @@ def test_A2_display_original_roundtrip(tmp_path):
     assert parse_state_quantity("T","0 degC")[0]==pytest.approx(273.15)
     for x in ("2 bar_g","2 gauge","NaN","-1 Pa"):
         with pytest.raises(DomainError):parse_state_quantity("p",x)
+
+def test_D3_two_grid_sensitivity():
+    from aetherthermo.thermal import slab_refinement
+    p=dict(L=1,A=1,N=8,k=1,rho=1,cp=1,initial=300,left={"kind":"dirichlet","T":400},right={"kind":"adiabatic"},dt=.001,times=[0,.01,.02])
+    result=slab_refinement(p)
+    assert result["coarse_N"]==8 and result["fine_N"]==16
+    assert result["l2_K"][0]==0 and result["l2_K"][-1]>0
+    p["left"]={"kind":"adiabatic"}
+    assert max(slab_refinement(p)["max_abs_K"])<1e-8

@@ -44,3 +44,7 @@ Actual candidate Otto 1280×720 and baseline Otto/slab captures were retrieved a
 ## Qualification limits
 
 See [evidence ledger](evidence-ledger.json) for all 30 requirements, sources and remaining acceptance checks. No external native adapter compatibility, full redistribution/legal clearance, complete UI or v1.0 qualification is asserted. The original A–L master handoff and G–L expansion are retained. No neighboring repository changes, merge or tag.
+
+## Consolidated A–F repair cycle
+
+New implementation: bare-v1 migration with byte-preserved backup; original quantity metadata; typed balances, bounded sweep deadlines and chunks; independent cycle topology/state checks; full publication layouts and media-inclusive bundles; browser overlay, diagnostics, playback, invalid fixtures and ordered schematic; two-grid refinement sensitivity; vector kernels for admitted ideal T,p and exchanger duties; bundled notice inventory, fixed workload benchmarks and explicit wheelhouse installer arguments. The qualification matrix must run on the new candidate; prior green results do not qualify it. The vector duty kernel does not claim spatial-profile equivalence.

@@ -94,7 +94,7 @@ function table(host,headers,rows,click){
 function showInteractive(reset=false){
   const v=lastResult?.values;$('interactive').hidden=!v;if(!v)return;
   const other=comparison?.values;
-  $('residual-plot').replaceChildren();$('model-diagnostics').replaceChildren();
+  $('schematic').replaceChildren();$('residual-plot').replaceChildren();$('model-diagnostics').replaceChildren();
   $('liveplot').replaceChildren();$('state-table').replaceChildren();$('balance-table').replaceChildren();$('timebar').hidden=true;
   const states=v.states??(v.inlet&&v.outlet?[v.inlet,v.outlet]:[]);
   if(states.length){
@@ -105,7 +105,7 @@ function showInteractive(reset=false){
     const getPaths=(z,color)=>z?.legs?.map(l=>({points:l.path??[l.inlet,l.outlet],dash:!l.path,color}))??(z?.path?[{points:z.path,dash:false,color}]:[]);
     const paths=[...getPaths(v,'#42b8d5'),...getPaths(other,'#a997f5')];
     chart(paths,states,x,y,xl,yl,select,$('logp').checked&&y==='p');
-    if(v.legs)table($('balance-table'),['Leg','Process','Heat (J/kg)','Work (J/kg)','Path'],v.legs.map((l,i)=>[i+1,l.kind,l.heat,l.work,l.path_type]));
+    if(v.legs){schematic(v);table($('balance-table'),['Leg','Process','Heat (J/kg)','Work (J/kg)','Path'],v.legs.map((l,i)=>[i+1,l.kind,l.heat,l.work,l.path_type]));}
   }else if(lastResult.model_id==='slab'||lastResult.model_id==='lumped'){
     $('timebar').hidden=false;$('sample').max=v.times.length-1;if(reset)$('sample').value=0;
     const i=Number($('sample').value);$('sample-label').textContent='t = '+fmt(v.times[i])+' s';
@@ -152,3 +152,22 @@ function chart(paths,states,x,y,xl,yl,select,log=false,host=$('liveplot')){
 $('sample').addEventListener('input',()=>showInteractive());
 $('scene').addEventListener('change',()=>showInteractive());
 $('logp').addEventListener('change',()=>showInteractive());
+
+function schematic(v){
+  const host=$('schematic');const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 640 150');svg.setAttribute('role','img');svg.setAttribute('aria-label','Ordered cycle components with signed heat and work');
+  const node=(tag,attrs,txt)=>{const el=document.createElementNS(ns,tag);for(const [k,val] of Object.entries(attrs))el.setAttribute(k,String(val));if(txt!==undefined)el.textContent=txt;svg.append(el);return el};
+  const n=v.legs.length,dx=580/n;
+  v.legs.forEach((l,i)=>{
+    const x=30+i*dx;
+    node('rect',{x,y:30,width:dx-12,height:42,rx:5,fill:'none',stroke:'#42b8d5'});
+    node('text',{x:x+(dx-12)/2,y:48,'text-anchor':'middle',fill:'currentColor','font-size':11},l.kind);
+    node('text',{x:x+(dx-12)/2,y:62,'text-anchor':'middle',fill:'currentColor','font-size':10},l.from_state+' → '+l.to_state);
+    node('text',{x:x+(dx-12)/2,y:88,'text-anchor':'middle',fill:'#f6a96b','font-size':10},'q '+fmt(l.heat/1000)+' kJ/kg');
+    node('text',{x:x+(dx-12)/2,y:102,'text-anchor':'middle',fill:'currentColor','font-size':10},'w '+fmt(l.work/1000)+' kJ/kg');
+    if(i<n-1)node('text',{x:x+dx-9,y:55,fill:'currentColor','font-size':12},'→');
+  });
+  node('path',{d:'M 605 74 V 125 H 24 V 52 H 30',stroke:'currentColor',fill:'none','stroke-dasharray':'4 4'});
+  node('text',{x:320,y:143,'text-anchor':'middle',fill:'currentColor','font-size':10},'Ordered topology (schematic); q into fluid, w out of fluid');
+  host.append(svg)
+}

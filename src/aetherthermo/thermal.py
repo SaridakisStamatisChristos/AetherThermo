@@ -158,3 +158,23 @@ def slab(L,A,N,k,rho,cp,initial,left,right,dt,times,method="backward",source=0.,
         checks.append(residual("slab energy",[energy,-C*float(np.sum(T-start))],"J"))
     return dict(times=times,x=((np.arange(N)+.5)*dx).tolist(),edges=np.linspace(0,L,N+1).tolist(),T=snap,
                 boundary_inward_W=flux,last_step_boundary_inward_W=scheme_flux,interface_plus_x_W=internal,residuals=checks,method=method,actual_max_dt=dt,explicit_stability_limit_s=1/maxrate if maxrate else None,steps=steps)
+
+def slab_refinement(parameters):
+    """Compare two spatial resolutions at identical physical sample times.
+    The coarse initial cell averages are conservatively split, not smoothed.
+    The difference estimates resolution sensitivity, not a certified error.
+    """
+    args=dict(parameters)
+    n=integer(args["N"],"coarse N",1,1000)
+    coarse=slab(**args)
+    fine_args=dict(args,N=2*n,dt=args["dt"]/4)
+    if isinstance(args["initial"],(tuple,list,np.ndarray)):
+        fine_args["initial"]=np.repeat(args["initial"],2).tolist()
+    fine=slab(**fine_args)
+    averaged=np.asarray(fine["T"]).reshape(len(fine["times"]),n,2).mean(axis=2)
+    diff=averaged-np.asarray(coarse["T"])
+    return {"times":coarse["times"],"coarse_N":n,"fine_N":2*n,
+            "coarse_dt":coarse["actual_max_dt"],"fine_dt":fine["actual_max_dt"],
+            "l2_K":np.sqrt(np.mean(diff**2,axis=1)).tolist(),
+            "max_abs_K":np.max(np.abs(diff),axis=1).tolist(),
+            "interpretation":"Two-grid sensitivity; not an exact solution or a convergence-order estimate"}

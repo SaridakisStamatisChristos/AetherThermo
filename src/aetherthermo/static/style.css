@@ -4,3 +4,5 @@
 
 input[type=checkbox]{width:auto;margin:0 6px 0 0;vertical-align:middle}#residual-plot svg{width:100%;max-height:300px}#comparison-note{color:var(--muted);font-size:13px}#visual{min-height:0}#figure{max-height:68vh;object-fit:contain}#timebar{flex-wrap:wrap}#model-diagnostics{font-size:13px;color:var(--muted);overflow-wrap:anywhere}#compare-run{margin-bottom:6px}#compare-run option{max-width:100%}#interactive svg:focus-visible{outline:2px solid var(--accent)}
 @media(max-width:640px){aside,section{padding:10px}#figure{max-height:55vh}#liveplot svg{min-height:180px}#state-table,#balance-table{max-width:100%;overflow-x:auto}}
+
+#schematic svg {width:100%;height:auto;max-height:180px}

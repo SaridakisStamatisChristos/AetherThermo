@@ -23,6 +23,7 @@ def main(argv=None):
     s=cmd("validate");s.add_argument("project")
     s=cmd("state");s.add_argument("--fluid",default="ideal::Air");s.add_argument("--pair",required=True)
     s=cmd("run");s.add_argument("project");s.add_argument("--out");s.add_argument("--allow-partial",action="store_true")
+    s=cmd("convergence");s.add_argument("project")
     s=cmd("compare");s.add_argument("a");s.add_argument("b");s.add_argument("--model-difference",action="store_true")
     for name in ("render","video"):
         s=cmd(name);s.add_argument("result");s.add_argument("--scene",default="auto");s.add_argument("--out",required=True)
@@ -56,6 +57,11 @@ def main(argv=None):
             result=run_experiment(load_project(a.project))
             if a.out:
                 path=Path(a.out);path.mkdir(parents=True,exist_ok=False);atomic_write(path/"result.json",canonical(result))
+        elif a.cmd=="convergence":
+            from .thermal import slab_refinement
+            exp=load_project(a.project)
+            if exp.kind!="slab":raise DomainError("slab convergence requires a slab project")
+            emit(slab_refinement(exp.to_dict()["parameters"]));return 0
         elif a.cmd=="compare":emit(compare_runs(result_at(a.a),result_at(a.b),comparison_policy="model_difference" if a.model_difference else "strict"));return 0
         elif a.cmd in ("render","video"):
             from .render import render_scene,video,SceneSpec
