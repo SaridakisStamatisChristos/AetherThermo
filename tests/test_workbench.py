@@ -67,6 +67,8 @@ def test_cycle_video_qualification(tmp_path):
     m=video(r,SceneSpec(kind="cycle-pv",width=640,height=360),tmp_path/"otto.mp4",fps=30,seconds=2)
     assert m["frames"]==60
     assert m["source_indices"][0]==0 and m["source_indices"][-1]==3
+    assert len(m["frame_map"])==60 and len({x["sha256"] for x in m["frame_map"]})>4
+    assert m["frame_map"][-1]["reveal_fraction"]==1
 
 def test_video_cancel_never_publishes_manifest(tmp_path):
     import pytest
@@ -96,4 +98,34 @@ def test_worker_cancel_and_capacity(tmp_path):
         assert not manager.jobs[job]["process"].is_alive()
         assert not final.exists()
         assert manager.cancel(job)["state"]=="cancelled"
+    finally:manager.shutdown()
+
+def test_media_bundle_and_portrait(tmp_path):
+    import pytest
+    from PIL import Image
+    from aetherthermo.storage import export_bundle,verify_bundle
+    from aetherthermo.contracts import DomainError
+    r=run_experiment(template("otto"))
+    path=tmp_path/"figure.png"
+    record=render_scene(r,SceneSpec("cycle-pv",1080,1920,transparent=True),path)
+    with Image.open(path) as image:
+        assert image.size==(1080,1920) and image.mode=="RGBA"
+        assert image.getpixel((0,0))[3]==0
+    bundle=tmp_path/"bundle";export_bundle(r,bundle,media={"figure.png":{"path":path,"manifest":record}})
+    assert verify_bundle(bundle)==r
+    (bundle/"media"/"figure.png").write_bytes(b"tamper")
+    with pytest.raises(DomainError):verify_bundle(bundle)
+    svg=tmp_path/"figure.svg";render_scene(r,SceneSpec("cycle-ph",1080,1920),svg)
+    assert '1080' in svg.read_text(encoding="utf-8") or '777.6pt' in svg.read_text(encoding="utf-8")
+def test_worker_deadline_preserves_committed(tmp_path):
+    from aetherthermo.studio import JobManager
+    manager=JobManager(tmp_path/"pending",limit=1,timeout=.1)
+    final=tmp_path/"prior.json";final.write_text("prior")
+    try:
+        job=manager.start(_hold_worker,lambda stage:(str(stage),),final,"run")
+        deadline=time.monotonic()+15
+        while manager.status(job)["state"]=="running" and time.monotonic()<deadline:time.sleep(.05)
+        assert manager.status(job)["state"]=="failed"
+        assert "deadline" in manager.status(job)["message"]
+        assert final.read_text()=="prior" and not manager.jobs[job]["process"].is_alive()
     finally:manager.shutdown()

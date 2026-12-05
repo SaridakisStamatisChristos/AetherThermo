@@ -17,7 +17,7 @@ import matplotlib.pyplot as plt
 
 from .scene import SceneSpec
 
-def plot(result,scene=SceneSpec(),frame=None):
+def plot(result,scene=SceneSpec(),frame=None,*,reveal=None):
     if frame is None:frame=scene.frame
     v=result.get("values")
     if v is None or result["status"] not in ("VALID","VALID_WITH_WARNINGS","PARTIAL_DOMAIN"):raise DomainError("no valid computed data to plot")
@@ -28,7 +28,16 @@ def plot(result,scene=SceneSpec(),frame=None):
         fig.patch.set_facecolor("#101922" if dark else "#ffffff");ax.set_facecolor("#162331" if dark else "#f8fafc")
         color="#58c4dd" if dark else "#126d9a"
         ax.grid(alpha=.22)
-        if kind in ("otto","brayton","rankine","refrigeration","closed_process"):
+        if scene.kind=="diagnostics":
+            checks=v.get("residuals",[])
+            if not checks:raise DomainError("no residuals to display")
+            ratio=[abs(c["value"])/c["tolerance"] for c in checks]
+            xx=v.get("times") if len(v.get("times",[]))==len(checks) else list(range(1,len(checks)+1))
+            ax.plot(xx,ratio,"o-",color=color,label="|residual| / tolerance");ax.axhline(1,color="#e17d54",ls="--",label="Acceptance limit")
+            ax.set(xlabel="Time (s)" if len(v.get("times",[]))==len(checks) else "Residual index",ylabel="Normalized residual (dimensionless)");ax.legend()
+        elif scene.kind=="energy" and kind=="lumped":
+            ax.plot(v["times"],v["heat"],label="Net heat into body");ax.plot(v["times"],v["storage"],"--",label="Stored energy change");ax.set(xlabel="Time (s)",ylabel="Energy (J)");ax.legend()
+        elif kind in ("otto","brayton","rankine","refrigeration","closed_process"):
             axes={"cycle-pv":("v","p","Specific volume (m³/kg)","Pressure (Pa)"),
                   "cycle-ts":("s","T","Specific entropy (J/kg K)","Temperature (K)"),
                   "cycle-ph":("h","p","Specific enthalpy (J/kg)","Pressure (Pa)")}
@@ -43,10 +52,13 @@ def plot(result,scene=SceneSpec(),frame=None):
                 for i,l in enumerate(legs):
                     a,b=l["inlet"],l["outlet"]
                     if l.get("path"):
-                        pts=l["path"];ax.plot([s[x] for s in pts],[s[y] for s in pts],color=color,lw=2,label="Equilibrium path" if not any(z.get("path") for z in legs[:i]) else None)
+                        pts=l["path"]
+                        if reveal is not None and i==len(legs)-1:pts=pts[:max(1,1+round(reveal*(len(pts)-1)))]
+                        ax.plot([s[x] for s in pts],[s[y] for s in pts],color=color,lw=2,label="Equilibrium path" if not any(z.get("path") for z in legs[:i]) else None)
                     else:
-                        ax.plot([a[x],b[x]],[a[y],b[y]],color=color,ls="--",label="Schematic endpoints" if not any(not z.get("path") for z in legs[:i]) else None)
-                    ax.annotate("",xy=(b[x],b[y]),xytext=(a[x],a[y]),arrowprops={"arrowstyle":"->","color":color,"linestyle":"--","alpha":0 if l.get("path") else .8})
+                        end=b if reveal is None or i!=len(legs)-1 else {k:a[k]+reveal*(b[k]-a[k]) for k in (x,y)}
+                        ax.plot([a[x],end[x]],[a[y],end[y]],color=color,ls="--",label="Schematic endpoints" if not any(not z.get("path") for z in legs[:i]) else None)
+                    ax.annotate("",xy=(end[x],end[y]) if not l.get("path") else (b[x],b[y]),xytext=(a[x],a[y]),arrowprops={"arrowstyle":"->","color":color,"linestyle":"--","alpha":0 if l.get("path") else .8})
             ax.scatter([s[x] for s in states],[s[y] for s in states],color="#ffad66",zorder=3)
             for i,s in enumerate(states):ax.annotate(str(i+1),(s[x],s[y]),xytext=(6,6),textcoords="offset points")
             ax.set(xlabel=xl,ylabel=yl)
@@ -96,7 +108,9 @@ def plot(result,scene=SceneSpec(),frame=None):
             ax.axis("off")
             ax.text(.05,.95,"\n".join(f"{k:>4}   {s[k]:.7g} {u}" for k,u in [("T","K"),("p","Pa"),("rho","kg/m³"),("h","J/kg"),("u","J/kg"),("s","J/kg K")]),va="top",family="monospace",fontsize=16,transform=ax.transAxes)
         else:raise DomainError("no scene for this model")
-        fig.suptitle(result["input"]["title"],fontsize=17,fontweight="bold")
+        if scene.transparent:
+            fig.patch.set_alpha(0);ax.patch.set_alpha(0)
+        fig.suptitle(result["input"]["title"],fontsize=14 if scene.width<scene.height else 17,fontweight="bold",wrap=True)
         fig.text(.02,.005,f"{kind}  |  {result['status']}  |  {result['input_sha256'][:12]}",fontsize=8)
         return fig
 
@@ -110,7 +124,7 @@ def render_scene(result,scene,target):
         from io import BytesIO
         stream=BytesIO()
         with matplotlib.rc_context({"svg.hashsalt":"aetherthermo"}):
-            fig.savefig(stream,format=target.suffix[1:],dpi=100,metadata={"Date":None} if target.suffix==".svg" else {})
+            fig.savefig(stream,format=target.suffix[1:],dpi=100,transparent=scene.transparent,metadata={"Date":None} if target.suffix==".svg" else {})
         atomic_write(target,stream.getvalue())
     finally:plt.close(fig)
     from dataclasses import asdict
@@ -136,13 +150,20 @@ def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
     if target.suffix.lower()!=".mp4":raise DomainError("MP4 required")
     target.parent.mkdir(parents=True,exist_ok=True)
     indices=[round(i*(n-1)/max(1,count-1)) for i in range(count)]
+    reveals=[None]*count
+    if "legs" in v:
+        positions=[i*n/max(1,count-1) for i in range(count)]
+        indices=[min(n-1,int(t)) for t in positions]
+        reveals=[min(1.,t-j) for t,j in zip(positions,indices)]
+    frame_hashes=[]
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         tmp=Path(tmp)
         for i,j in enumerate(indices):
             check_cancel()
-            fig=plot(result,scene,j)
+            fig=plot(result,scene,j,reveal=reveals[i])
             try:fig.savefig(tmp/f"frame_{i:06d}.png",dpi=100)
             finally:plt.close(fig)
+            frame_hashes.append(hashlib.sha256((tmp/f"frame_{i:06d}.png").read_bytes()).hexdigest())
         out=tmp/"video.mp4"
         args=[ffmpeg,"-nostdin","-v","error","-framerate",str(fps),"-i",str(tmp/"frame_%06d.png"),"-c:v","libx264","-pix_fmt","yuv420p","-threads","2",str(out)]
         with subprocess.Popen(args) as proc:
@@ -163,6 +184,6 @@ def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
         check_cancel()
         atomic_write(target,out.read_bytes())
     from dataclasses import asdict
-    manifest={"scene_sha256":digest(asdict(scene)),"scene":asdict(scene),"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"fps":fps,"frames":count,"source_indices":indices,"timeline":"sample snap or pedagogical endpoint reveal","probe":meta}
+    manifest={"scene_sha256":digest(asdict(scene)),"scene":asdict(scene),"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"fps":fps,"frames":count,"source_indices":indices,"frame_map":[{"index":i,"presentation_s":i/fps,"source_index":j,"source_time_s":v["times"][j] if "times" in v else None,"reveal_fraction":reveals[i],"sha256":frame_hashes[i]} for i,j in enumerate(indices)],"timeline":"actual sample snap" if "times" in v else "pedagogical path or schematic endpoint reveal; not physical time","encoder":subprocess.check_output([ffmpeg,"-version"],text=True,timeout=10).splitlines()[0],"probe":meta}
     atomic_write(target.with_suffix(".manifest.json"),json.dumps(manifest,allow_nan=False).encode())
     return manifest

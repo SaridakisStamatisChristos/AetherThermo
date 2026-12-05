@@ -90,6 +90,8 @@ def arrays_from_result(result):
             if n in v and np.asarray(v[n]).size:
                 if n=="temperatures" and any(x is None for x in v[n]):out[n]=([0. if x is None else x for x in v[n]],[x is not None for x in v[n]],"K")
                 else:add(n,v[n])
+    if kind=="exchanger" and "profile" in v:
+        for n in ("coordinate","hot_K","cold_K"):add("profile_"+n,v["profile"][n],"1" if n=="coordinate" else "K")
     if not out and v:
         for n,x in v.items():
             if type(x) in (float,int) and n in UNITS:add(n,[x],UNITS[n])
@@ -105,10 +107,11 @@ def csv_from_arrays(arrays):
             w.writerow([n,":".join(map(str,idx)),format(a[idx],".17g") if m[idx] else "",int(m[idx]),unit])
     return s.getvalue().encode("utf-8")
 
-def export_result(result,target,*,format="bundle"):
+def export_result(result,target,*,format="bundle",media=None):
     validate("result",result)
     target=Path(target)
     arrays=arrays_from_result(result)
+    if media and format!="bundle":raise DomainError("media requires bundle format")
     if format=="json":
         atomic_write(target,canonical(result));return {"sha256":digest(result)}
     if format in ("csv","npz"):
@@ -131,7 +134,19 @@ def export_result(result,target,*,format="bundle"):
         for name,data in files.items():
             if len(data)>MAX_BYTES:raise DomainError("artifact budget","RESOURCE_LIMIT")
             atomic_write(stage/name,data);hashes[name]=hashlib.sha256(data).hexdigest()
-        manifest={"schema_version":"1.0","format":"aetherthermo.exchange","files":hashes,"arrays":metadata,"input_sha256":result["input_sha256"],"model_id":result["model_id"],"native_adapters":"unverified"}
+        assets={}
+        if media:
+            if not isinstance(media,dict) or len(media)>8:raise DomainError("media inventory limit")
+            for name,entry in media.items():
+                if not re.fullmatch(r"[a-zA-Z0-9_-]{1,48}\\.(svg|png|mp4)",name):raise DomainError("invalid media name")
+                source=Path(entry["path"]);record=entry["manifest"]
+                raw=source.read_bytes() if source.stat().st_size<=MAX_BYTES else None
+                if raw is None:raise DomainError("media budget","RESOURCE_LIMIT")
+                sha=hashlib.sha256(raw).hexdigest()
+                if record.get("sha256")!=sha or record.get("result_sha256")!=digest(result) or record.get("scene_sha256")!=digest(record.get("scene")):raise DomainError("media provenance mismatch")
+                if source.suffix.lower()!=Path(name).suffix:raise DomainError("media extension mismatch")
+                dest="media/"+name;atomic_write(stage/dest,raw);hashes[dest]=sha;assets[dest]=record
+        manifest={"schema_version":"1.0","format":"aetherthermo.exchange","files":hashes,"arrays":metadata,"input_sha256":result["input_sha256"],"model_id":result["model_id"],"native_adapters":"unverified","media":assets}
         atomic_write(stage/"manifest.json",canonical(manifest))
         if target.exists():raise FileExistsError(target)
         os.rename(stage,target)
@@ -141,14 +156,19 @@ def export_result(result,target,*,format="bundle"):
 
 def verify_result(root):
     m=read_json(contained(root,"manifest.json"))
-    names=set(m.get("files",{}))
-    if m.get("schema_version")!="1.0" or m.get("format")!="aetherthermo.exchange" or names not in ({"result.json"},{"result.json","arrays.npz","table.csv"}):raise DomainError("invalid bundle schema")
+    validate("exchange",m)
+    names=set(m.get("files",{}));media=m.get("media",{})
+    if names-set(media) not in ({"result.json"},{"result.json","arrays.npz","table.csv"}) or not set(media)<=names:raise DomainError("invalid bundle inventory")
+    if sum(contained(root,n).stat().st_size for n in names)>8*MAX_BYTES:raise DomainError("bundle size limit","RESOURCE_LIMIT")
     for name,expected in m["files"].items():
         p=contained(root,name)
         if p.stat().st_size>MAX_BYTES or hashlib.sha256(p.read_bytes()).hexdigest()!=expected:raise DomainError("artifact hash mismatch")
     result=validate("result",read_json(contained(root,"result.json")))
     if digest(result["input"])!=m["input_sha256"] or result["input_sha256"]!=m["input_sha256"] or result["model_id"]!=m["model_id"]:raise DomainError("input identity mismatch")
     if digest({"input":result["input"],"policy":result["numerics"],"versions":result["backend_versions"]})!=result["fingerprint"]:raise DomainError("run fingerprint mismatch")
+    for name,record in media.items():
+        if record.get("sha256")!=m["files"][name] or record.get("result_sha256")!=digest(result) or record.get("scene_sha256")!=digest(record.get("scene")):raise DomainError("media provenance mismatch")
+        validate("scene",record["scene"])
     if "arrays.npz" in names:
         found=decode_arrays(contained(root,"arrays.npz"));expected=arrays_from_result(result)
         if set(found)!=set(expected):raise DomainError("array inventory differs")

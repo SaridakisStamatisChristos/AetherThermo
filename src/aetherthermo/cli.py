@@ -26,10 +26,10 @@ def main(argv=None):
     s=cmd("compare");s.add_argument("a");s.add_argument("b")
     for name in ("render","video"):
         s=cmd(name);s.add_argument("result");s.add_argument("--scene",default="auto");s.add_argument("--out",required=True)
-        s.add_argument("--width",type=int,default=1600);s.add_argument("--height",type=int,default=900)
+        s.add_argument("--width",type=int,default=1600);s.add_argument("--height",type=int,default=900);s.add_argument("--transparent",action="store_true");s.add_argument("--theme",choices=["dark","light"],default="dark")
         if name=="video":s.add_argument("--fps",type=int,default=24);s.add_argument("--seconds",type=int,default=3)
         else:s.add_argument("--format",choices=["png","svg"])
-    s=cmd("export");s.add_argument("result");s.add_argument("--format",default="bundle");s.add_argument("--out",required=True)
+    s=cmd("export");s.add_argument("result");s.add_argument("--format",default="bundle");s.add_argument("--out",required=True);s.add_argument("--media",action="append",default=[],help="PATH=MANIFEST_JSON")
     s=cmd("verify");s.add_argument("bundle")
     s=cmd("recover");s.add_argument("project");s.add_argument("--out")
     s=cmd("migrate");s.add_argument("source");s.add_argument("--out",required=True)
@@ -56,10 +56,14 @@ def main(argv=None):
         elif a.cmd=="compare":emit(compare_runs(result_at(a.a),result_at(a.b)));return 0
         elif a.cmd in ("render","video"):
             from .render import render_scene,video,SceneSpec
-            scene=SceneSpec(a.scene,a.width,a.height)
+            scene=SceneSpec(a.scene,a.width,a.height,theme=a.theme,transparent=a.transparent)
             if a.cmd=="render" and a.format and Path(a.out).suffix!="."+a.format:raise DomainError("format and extension differ")
             emit(render_scene(result_at(a.result),scene,a.out) if a.cmd=="render" else video(result_at(a.result),scene,a.out,a.fps,a.seconds));return 0
-        elif a.cmd=="export":emit(export_bundle(result_at(a.result),a.out,format=a.format));return 0
+        elif a.cmd=="export":
+            media={}
+            for item in a.media:
+                path,manifest=item.split("=",1);media[Path(path).name]={"path":path,"manifest":read_json(manifest)}
+            emit(export_bundle(result_at(a.result),a.out,format=a.format,media=media));return 0
         elif a.cmd=="verify":emit({"verified":True,"input_sha256":verify_bundle(a.bundle)["input_sha256"]});return 0
         elif a.cmd=="migrate":
             from .storage import migrate_project

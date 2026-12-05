@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "format",
+    "files",
+    "arrays",
+    "input_sha256",
+    "model_id",
+    "native_adapters"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "format": {
+      "const": "aetherthermo.exchange"
+    },
+    "files": {
+      "type": "object",
+      "maxProperties": 11,
+      "propertyNames": {
+        "pattern": "^(result\\.json|arrays\\.npz|table\\.csv|media/[A-Za-z0-9_-]{1,48}\\.(svg|png|mp4))$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    },
+    "arrays": {
+      "type": "object"
+    },
+    "input_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "native_adapters": {
+      "const": "unverified"
+    },
+    "media": {
+      "type": "object",
+      "maxProperties": 8,
+      "propertyNames": {
+        "pattern": "^media/[A-Za-z0-9_-]{1,48}\\.(svg|png|mp4)$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "result_sha256",
+          "scene_sha256",
+          "scene"
+        ]
+      }
+    }
+  }
+}
