@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "release": "UNVERIFIED",
+  "gates": [
+    {
+      "id": "A1",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "A2",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "A3",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "A4",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "A5",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "B1",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "B2",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "B3",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "B4",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "B5",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "C1",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "C2",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "C3",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "C4",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "C5",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "D1",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "D2",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "D3",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "D4",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "D5",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "E1",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "E2",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "E3",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "E4",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "E5",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "F1",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "F2",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "F3",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "F4",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    },
+    {
+      "id": "F5",
+      "status": "UNVERIFIED",
+      "candidate_sha": null,
+      "evidence": [],
+      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+    }
+  ],
+  "decisions": [
+    "Use compact modules rather than proposed nested packages; preserve dependency direction",
+    "Development version 0.1.0; license awaiting owner choice",
+    "No G–L implementation"
+  ]
+}

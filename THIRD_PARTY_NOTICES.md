@@ -1,0 +1,3 @@
+# Dependency admission register (review pending)
+
+Declared core pins: NumPy 2.2.6 (BSD-3-Clause), SciPy 1.15.3 (BSD-3-Clause), CoolProp 7.1.0 (MIT). Studio: Matplotlib 3.10.3 (PSF-derived Matplotlib license), FastAPI 0.115.12 (MIT), Uvicorn 0.34.3 (BSD-3-Clause). These are upstream license identifiers, not a completed review of the installed wheels, bundled libraries, fluid data or transitive dependencies. FFmpeg is external and its build-specific licensing applies. No REFPROP or external model data bundled. Source register and IAPWS reference citations are preserved in the master handoff. Project licensing awaits owner decision.
