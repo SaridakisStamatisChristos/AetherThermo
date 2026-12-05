@@ -494,7 +494,7 @@
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640",
         "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415"
       ],
-      "note": "Baseline all four lanes passed; candidate scoped 146 tests and integrated run started. Explicit lint/type, full timeout/security and final exact-revision result audit remain.",
+      "note": "Candidate scoped 146 tests; exact code candidate integrated matrix 4/4 successful, 150 tests per lane, plus independent Linux offline replay. Explicit lint/type and full timeout/security audit remain.",
       "dependencies": [
         "E1",
         "E5",
@@ -555,31 +555,35 @@
   "integrated": {
     "candidate_sha": "804f375ed828dfafa35f6750ef74f193afd9dafd",
     "url": "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415",
-    "observed_complete": false,
+    "observed_complete": true,
     "lanes": [
       {
         "name": "qualify (ubuntu-24.04, 3.12)",
         "status": "completed",
         "conclusion": "success",
-        "job_id": 145741095103
+        "job_id": 145741095103,
+        "tests_passed": 150
       },
       {
         "name": "qualify (ubuntu-24.04, 3.11)",
         "status": "completed",
         "conclusion": "success",
-        "job_id": 145741095374
+        "job_id": 145741095374,
+        "tests_passed": 150
       },
       {
         "name": "qualify (windows-latest, 3.11)",
         "status": "completed",
         "conclusion": "success",
-        "job_id": 145741095399
+        "job_id": 145741095399,
+        "tests_passed": 150
       },
       {
         "name": "qualify (windows-latest, 3.12)",
-        "status": "in_progress",
-        "conclusion": null,
-        "job_id": 145741095447
+        "status": "completed",
+        "conclusion": "success",
+        "job_id": 145741095447,
+        "tests_passed": 150
       }
     ]
   }

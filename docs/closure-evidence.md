@@ -11,7 +11,8 @@
   * qualify (ubuntu-24.04, 3.12): success
   * qualify (ubuntu-24.04, 3.11): success
   * qualify (windows-latest, 3.11): success
-  * qualify (windows-latest, 3.12): in_progress
+  * qualify (windows-latest, 3.12): success
+* All four exact-code-candidate lanes completed successfully: 150 tests each (600 test executions), 17 warnings each, plus one separate isolated offline replay per Ubuntu lane.
 * Ubuntu 24.04 / Python 3.12 integrated job: 150 passed plus separate isolated offline replay; downloaded and inspected [artifact 15942310176](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415/artifacts/15942310176).
 * Candidate Ubuntu 3.12 wheel SHA-256: `e6ec72434c262815dd59bd6895e20cec6f01583bb6b1d55bca35aa53551c1203`.
 * Candidate Ubuntu 3.12 dependency manifest SHA-256: `d35d55b574451461972d0d847c6ca1115c67a7845b88dbe19c62a5cb788463b0`. Actual wheel contains `aetherthermo-0.1.0.dist-info/licenses/LICENSE`.

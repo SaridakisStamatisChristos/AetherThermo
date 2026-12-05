@@ -11,7 +11,7 @@
 
 A local, offline-capable scientific laboratory for thermodynamic states, engineering cycles and heat transfer. Compute with CoolProp, NumPy and SciPy; edit, inspect, compare and publish experiments without a cloud service or GPU.
 
-**Status:** development candidate. The [baseline native qualification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640) passed all four Windows/Ubuntu Python lanes. Later revisions require their own evidence; the [acceptance ledger](docs/evidence-ledger.json) controls release claims. See [closure evidence and measured benchmarks](docs/closure-evidence.md).
+**Status:** development candidate. The [baseline native qualification](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524606640) passed all four Windows/Ubuntu Python lanes. The [closure code candidate](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47541674415) also passed all four lanes (150 tests per lane); subsequent evidence-only documentation commits do not change the qualified code. Further code revisions require their own evidence; the [acceptance ledger](docs/evidence-ledger.json) controls release claims. See [closure evidence and measured benchmarks](docs/closure-evidence.md).
 
 ## Scientific gallery
 
