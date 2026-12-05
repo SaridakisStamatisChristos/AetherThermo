@@ -17,7 +17,7 @@ def main():
     root.mkdir(parents=True,exist_ok=True)
     if list(root.glob("*.whl")):raise SystemExit("use an empty wheelhouse to avoid mixing platform locks")
     source=Path(__file__).resolve().parents[1]
-    subprocess.run([sys.executable,"-m","pip","wheel","--only-binary=:all:","--wheel-dir",str(root),str(source)+"["+a.extras+"]"],check=True)
+    subprocess.run([sys.executable,"-m","pip","wheel","--only-binary=:all:","--wheel-dir",str(root),str(source)+("["+a.extras+"]" if a.extras else "")],check=True)
     records=[];requirements=[]
     notices=root/"notices";notices.mkdir(exist_ok=True)
     for path in sorted(root.glob("*.whl")):
@@ -40,5 +40,14 @@ def main():
     registry=source/"third-party"/"coolprop"/"sources.json"
     if registry.is_file():(notices/"source-registry.json").write_bytes(registry.read_bytes())
     (root/"requirements.lock").write_text("\n".join(requirements)+"\n",encoding="utf-8")
+    # Standard CycloneDX component inventory. Dependencies remain in METADATA register.
+    components=[]
+    for r in records:
+        name=r["name"];component={"type":"library","name":name,"version":r["version"],"purl":"pkg:pypi/"+name.lower().replace("_","-")+"@"+r["version"],"hashes":[{"alg":"SHA-256","content":r["sha256"]}],"externalReferences":[{"type":"website","url":r["source_url"]}]}
+        if r["license_expression"]:component["licenses"]=[{"expression":r["license_expression"]}]
+        elif name.lower()=="coolprop":component["licenses"]=[{"license":{"id":"MIT"}}]
+        elif r["license_classifiers"]:component["licenses"]=[{"license":{"name":x.split("::")[-1].strip()}} for x in r["license_classifiers"]]
+        components.append(component)
+    (root/"sbom.cdx.json").write_text(json.dumps({"bomFormat":"CycloneDX","specVersion":"1.6","version":1,"components":components},indent=2),encoding="utf-8")
     (root/"manifest.json").write_text(json.dumps({"python":sys.version,"platform":platform.platform(),"machine":platform.machine(),"packages":records,"extras":a.extras,"supplemental_source_notices":supplemental,"license_scope":"wheel metadata, bundled notices and version-pinned source notices; not legal certification"},indent=2),encoding="utf-8")
 if __name__=="__main__":main()

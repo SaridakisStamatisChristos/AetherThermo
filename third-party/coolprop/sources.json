@@ -33,5 +33,30 @@
     "source": "https://github.com/Tencent/rapidjson/blob/24b5e7a8b27f42fa16b96fc70aade9106cf7102f/license.txt",
     "path": "third-party/coolprop/rapidjson.txt",
     "git_blob": "7ccc161c84b243687498a0dae5043c1da6173ac4"
+  },
+  {
+    "source": "https://github.com/catchorg/Catch2/blob/914aeecfe23b1e16af6ea675a4fb5dbd5a5b8d0a/LICENSE.txt",
+    "path": "third-party/coolprop/Catch2.txt",
+    "git_blob": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2"
+  },
+  {
+    "source": "https://github.com/msgpack/msgpack-c/blob/919908742b4fdbc575e77fe1a8657e70c9573c44/COPYING",
+    "path": "third-party/coolprop/msgpack.txt",
+    "git_blob": "61e4accd3f08115d45e4c7f5973ef57093e419b2"
+  },
+  {
+    "source": "https://github.com/CoolProp/REFPROP-headers/blob/b4faab1b73911c32c4b69c526c7e92f74edb67de/LICENSE",
+    "path": "third-party/coolprop/REFPROP-headers.txt",
+    "git_blob": "d7e0e57ac00cb2090bc47916bd51c6e1932b6f96"
+  },
+  {
+    "source": "https://github.com/usnistgov/multicomplex/tree/39bf9ca52c7882ff0788bb9087c7548ebd8fba4c",
+    "unavailable": true,
+    "note": "No license text located at checked standard paths"
+  },
+  {
+    "source": "https://gitlab.com/libeigen/eigen/-/tree/68f4e58cfacc686583d16cff90361f0b43bc2c1b",
+    "unavailable": true,
+    "note": "GitLab submodule source notice review remains"
   }
 ]
