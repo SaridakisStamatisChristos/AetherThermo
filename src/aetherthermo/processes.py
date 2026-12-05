@@ -2,18 +2,22 @@
 import math
 from .contracts import DomainError, number, compatible, residual, NumericalPolicy
 from .properties import state
+from .units import in_units
 
 def closed_balance(delta_u, heat, work, delta_s=None, boundary_T=None,*,delta_ke=0.,delta_pe=0.):
-    energy=residual("Q-W-dU-dKE-dPE",[number(heat,"heat J"),-number(work,"work J"),-number(delta_u,"internal energy J"),-number(delta_ke,"kinetic energy J"),-number(delta_pe,"potential energy J")],"J")
+    heat,work,delta_u,delta_ke,delta_pe=(in_units(v,"J") for v in (heat,work,delta_u,delta_ke,delta_pe))
+    energy=residual("Q-W-dU-dKE-dPE",[heat,-work,-delta_u,-delta_ke,-delta_pe],"J")
     sg=None
     if delta_s is not None:
-        delta_s=number(delta_s,"entropy")
-        if boundary_T is not None:sg=delta_s-heat/number(boundary_T,"boundary T",positive=True)
+        delta_s=in_units(delta_s,"J/K")
+        if boundary_T is not None:sg=delta_s-heat/number(in_units(boundary_T,"K"),"boundary T",positive=True)
         elif heat==0:sg=delta_s
-    return dict(energy=energy,entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-8 else "SECOND_LAW_VIOLATION"))
+    return dict(energy=energy,terms={"heat_J":heat,"work_J":work,"delta_u_J":delta_u,"delta_ke_J":delta_ke,"delta_pe_J":delta_pe},entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-8 else "SECOND_LAW_VIOLATION"))
 
 def steady_balance(inlets,outlets,heat=0.,work=0.,boundary_T=None,*,inlet_motion=None,outlet_motion=None):
     if not inlets or not outlets: raise DomainError("inlets and outlets required")
+    heat,work=in_units(heat,"W"),in_units(work,"W")
+    inlets=[(in_units(m,"kg/s"),s) for m,s in inlets];outlets=[(in_units(m,"kg/s"),s) for m,s in outlets]
     base=inlets[0][1]
     for m,s in inlets+outlets:
         number(m,"mass flow",positive=True);compatible(base,s)
@@ -23,10 +27,11 @@ def steady_balance(inlets,outlets,heat=0.,work=0.,boundary_T=None,*,inlet_motion
         if motion is None:motion=[(0.,0.)]*len(streams)
         if len(motion)!=len(streams):raise DomainError("motion count differs from streams")
         return [m*(s["h"]+number(v,"speed m/s",nonnegative=True)**2/2+9.80665*number(z,"elevation m")) for (m,s),(v,z) in zip(streams,motion)]
-    energy=residual("steady energy",[number(heat,"heat W"),-number(work,"work W")]+terms(inlets,inlet_motion)+[-v for v in terms(outlets,outlet_motion)],"W",NumericalPolicy(1e-6))
+    incoming,outgoing=terms(inlets,inlet_motion),terms(outlets,outlet_motion)
+    energy=residual("steady energy",[heat,-work]+incoming+[-v for v in outgoing],"W",NumericalPolicy(1e-6))
     sg=math.fsum([m*s["s"] for m,s in outlets]+[-m*s["s"] for m,s in inlets])
     if heat!=0: sg=None if boundary_T is None else sg-heat/number(boundary_T,"boundary T",positive=True)
-    return dict(mass=mass,energy=energy,entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-7 else "SECOND_LAW_VIOLATION"))
+    return dict(mass=mass,energy=energy,terms={"heat_W":heat,"work_W":work,"inlet_energy_W":incoming,"outlet_energy_W":outgoing},entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-7 else "SECOND_LAW_VIOLATION"))
 
 def closed_process(fluid,T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None):
     if fluid.backend!="ideal": raise DomainError("closed path requires ideal model")
@@ -44,6 +49,7 @@ def closed_process(fluid,T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None):
         n=exponents[kind]; l=math.log(ratio); z=(1-n)*l
         if abs(z)>700: raise DomainError("path overflow","OUT_OF_DOMAIN")
         b=state(fluid,T=T*math.exp(z),v=a["v"]*ratio)
+        if T2 is not None and not math.isclose(number(T2,"T2",positive=True),b["T"],rel_tol=1e-10,abs_tol=1e-8):raise DomainError("inconsistent final temperature and volume ratio")
         w=m*fluid.R*T*(l if n==1 else math.expm1(z)/(1-n))
         path=[state(fluid,T=T*math.exp(z*i/64),v=a["v"]*math.exp(l*i/64)) for i in range(65)]
     du=m*(b["u"]-a["u"]); ds=m*(b["s"]-a["s"])

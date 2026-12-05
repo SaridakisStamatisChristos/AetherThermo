@@ -5,11 +5,14 @@ from .properties import state
 from .processes import component
 
 def report(kind, states, legs, refrigerator=False, *, mass_flow=None, reservoirs=None):
-    if len(states)!=len(legs): raise DomainError("cycle topology mismatch","NOT_QUALIFIED")
+    if len(states)<2 or len(states)!=len(legs): raise DomainError("cycle topology mismatch","NOT_QUALIFIED")
     checks=[]
     for i,l in enumerate(legs):
         a,b=states[i],states[(i+1)%len(states)]
         compatible(a,b)
+        for point in (a,b,*l.get("path",[])):
+            compatible(a,point)
+            if point.get("phase") in (None,"unknown","critical_point","not_imposed") or any(not c.get("passed",False) for c in point.get("residuals",[])):raise DomainError("invalid intermediate cycle state","NOT_QUALIFIED")
         # The same physical state may have a different independent-pair provenance.
         for actual,expected in ((l["inlet"],a),(l["outlet"],b)):
             compatible(actual,expected)
@@ -25,10 +28,10 @@ def report(kind, states, legs, refrigerator=False, *, mass_flow=None, reservoirs
     qo=sum(max(0,-l["heat"]) for l in legs)
     w=sum(l["work"] for l in legs)
     check=residual("cycle closure",[qi,-qo,-w],"J/kg",NumericalPolicy(1e-6))
-    if qi<=0 or qo<=0 or not check["passed"] or (w>=0 if refrigerator else w<=0):
+    if qi<=0 or qo<=0 or not check["passed"] or (w>=0 if refrigerator else w<0):
         raise DomainError("cycle violates energy or direction constraints","NOT_QUALIFIED")
-    metric=qi/(-w) if refrigerator else w/qi
-    if not refrigerator and not 0<metric<1: raise DomainError("invalid engine efficiency","NOT_QUALIFIED")
+    metric=qi/(-w) if refrigerator else None if w==0 else w/qi
+    if not refrigerator and metric is not None and not 0<metric<1: raise DomainError("invalid engine efficiency","NOT_QUALIFIED")
     rates=None
     if mass_flow is not None:
         if kind=="otto":raise DomainError("closed Otto cycle does not have a steady mass-flow rate")
@@ -43,10 +46,10 @@ def report(kind, states, legs, refrigerator=False, *, mass_flow=None, reservoirs
         limit=cold/(hot-cold) if refrigerator else 1-cold/hot
         sg=qo/hot-qi/cold if refrigerator else qo/cold-qi/hot
         tol=NumericalPolicy(1e-6).atol+1e-6*(abs(qo/(hot if refrigerator else cold))+abs(qi/(cold if refrigerator else hot)))
-        if sg < -tol or metric>limit+1e-6*max(1.,limit):raise DomainError("explicit two-reservoir second-law bound violated","NOT_QUALIFIED")
+        if sg < -tol or (metric is not None and metric>limit+1e-6*max(1.,limit)):raise DomainError("explicit two-reservoir second-law bound violated","NOT_QUALIFIED")
         bound={"hot_K":hot,"cold_K":cold,"limit":limit,"entropy_generation_J_kg_K":sg,"scope":"aggregate two-reservoir consistency; not local heat-transfer feasibility"}
     return dict(kind=kind,states=states,legs=legs,heat_in=qi,heat_out=qo,net_work=w,
-                efficiency=None if refrigerator else metric,COP=metric if refrigerator else None,residuals=[check,*checks],basis="J/kg",state_ids=[f"S{i+1}" for i in range(len(states))],rates=rates,reservoir_check=bound)
+                efficiency=None if refrigerator else metric,COP=metric if refrigerator else None,residuals=[check,*checks],basis="J/kg",state_ids=[f"S{i+1}" for i in range(len(states))],rates=rates,reservoir_check=bound,status="NOT_QUALIFIED" if metric is None else "VALID",warnings=["Zero net work; engine efficiency undefined"] if metric is None else [])
 
 def leg(a,b,q,w,kind,path_type="schematic"):
     return dict(inlet=a,outlet=b,heat=q,work=w,kind=kind,path_type=path_type)

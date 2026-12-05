@@ -58,3 +58,14 @@ def convert_array(values,source,target):
 
 def molar_to_mass(value,molar_mass):
     return number(number(value,"molar basis")/number(molar_mass,"kg/mol",positive=True),"mass basis")
+
+def in_units(value,unit):
+    """Accept an SI scalar or a dimension-checked Quantity, returning SI."""
+    if isinstance(value,Quantity):return value.to(unit).value
+    return number(value,unit)
+
+def to_specific(value,mass):
+    """Extensive energy/entropy divided by positive kg, never by mole."""
+    if not isinstance(value,Quantity) or value.unit not in ("J","J/K"):raise DomainError("expected extensive energy or entropy")
+    m=in_units(mass,"kg")
+    return Quantity(value.value/number(m,"mass kg",positive=True),"J/kg" if value.unit=="J" else "J/(kg K)")

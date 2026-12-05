@@ -1,6 +1,7 @@
 """Ideal gas and explicit CoolProp backends; mass basis, SI only."""
 from dataclasses import asdict
 import math
+import time
 from .contracts import DomainError, FluidSpec, StateRequest, number, residual, NumericalPolicy, checkpoint
 
 IDEAL_PAIRS = (("T","p"),("T","v"),("T","rho"),("p","v"),("p","h"),("p","s"))
@@ -155,17 +156,26 @@ def evaluate_state(req: StateRequest, *, policy=None):
             c=residual("input "+key,[v[key],-target],{"T":"K","p":"Pa","v":"m3/kg","rho":"kg/m3","h":"J/kg","s":"J/kg K","Q":"1"}[key], policy or NumericalPolicy(1e-6 if f.backend!="ideal" else 1e-10,1e-6))
             if not c["passed"]:raise DomainError("independent input residual failed: "+key,"NUMERICAL_FAILURE")
             checks.append(c)
-    return {**v,"fluid":asdict(f),"pair":x,"residuals":checks,"property_status":{k:"UNDEFINED_OR_UNSUPPORTED" if v[k] is None else "VALID" for k in ("Q","cp","cv")}}
+    v.setdefault("vapor_volume_fraction",None)
+    v.setdefault("gamma",None)
+    v["dpdT_v"]=f.R/v["v"] if f.backend=="ideal" else None
+    v["dpdv_T"]=-v["p"]/v["v"] if f.backend=="ideal" else None
+    return {**v,"fluid":asdict(f),"pair":x,"basis":"mass","residuals":checks,"property_status":{k:"UNDEFINED_OR_UNSUPPORTED" if v[k] is None else "VALID" for k in ("Q","cp","cv","gamma","vapor_volume_fraction","dpdT_v","dpdv_T")}}
 
 def state(fluid, **pair):
     return evaluate_state(StateRequest(fluid,tuple(pair.items())))
 
-def sweep(fluid, fixed, axis, values):
+def sweep(fluid, fixed, axis, values, *, chunk_size=256, timeout_s=120.):
     if not 1<=len(values)<=10001 or axis in fixed or len(fixed)!=1:
         raise DomainError("invalid sweep size or axis","RESOURCE_LIMIT")
+    from .contracts import integer
+    integer(chunk_size,"chunk_size",1,10001)
+    deadline=time.monotonic()+number(timeout_s,"timeout",positive=True)
     rows=[]
-    for val in values:
+    for start in range(0,len(values),chunk_size):
+      for val in values[start:start+chunk_size]:
         checkpoint()
+        if time.monotonic()>deadline:raise DomainError("sweep deadline exceeded","RESOURCE_LIMIT")
         try: rows.append(dict(coordinate=val,valid=True,state=state(fluid,**fixed,**{axis:val})))
         except DomainError as exc: rows.append(dict(coordinate=val,valid=False,status=exc.code,message=str(exc),state=None))
     return dict(rows=rows,status="VALID" if all(r["valid"] for r in rows) else "PARTIAL_DOMAIN")

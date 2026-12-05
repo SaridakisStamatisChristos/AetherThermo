@@ -1,6 +1,8 @@
 """Local atomic persistence, revision checks and hash-verified bundles."""
 import os
 import hashlib
+import stat
+from pathlib import PureWindowsPath
 import tempfile
 from pathlib import Path
 from contextlib import contextmanager
@@ -33,15 +35,15 @@ def lock(path):
 
 def save_project(root,experiment,expected_revision=-1):
     root=Path(root);root.mkdir(parents=True,exist_ok=True)
-    target=root/"project.json"
-    if target.is_symlink():raise DomainError("symlink project rejected")
+    target=contained(root,"project.json")
+    previous=contained(root,"project.previous.json")
     with lock(root/".project.lock"):
         old=read_json(target) if target.exists() else None
         rev=old["revision"] if old else -1
         if rev!=expected_revision:raise DomainError("stale revision","CONFLICT")
         exp=experiment if isinstance(experiment,Experiment) else Experiment.from_dict(experiment)
         data={"schema_version":"1.0","revision":rev+1,"experiment":exp.to_dict()}
-        if old is not None:atomic_write(root/"project.previous.json",canonical(old))
+        if old is not None:atomic_write(previous,canonical(old))
         atomic_write(target,canonical(data))
     return data
 
@@ -57,15 +59,20 @@ def load_project(path):
 def contained(root,name):
     root=Path(root).resolve()
     p=Path(name)
-    if p.is_absolute() or ".." in p.parts:raise DomainError("unsafe relative path")
+    win=PureWindowsPath(str(name))
+    if p.is_absolute() or win.drive or win.root or ".." in p.parts or ".." in win.parts or any(":" in x for x in win.parts):raise DomainError("unsafe relative path")
     candidate=root/p
     if not candidate.resolve().is_relative_to(root):raise DomainError("path escape")
-    if any((root.joinpath(*p.parts[:i])).is_symlink() for i in range(1,len(p.parts)+1)):raise DomainError("symlink forbidden")
+    for i in range(1,len(p.parts)+1):
+        entry=root.joinpath(*p.parts[:i])
+        try:info=entry.lstat()
+        except FileNotFoundError:continue
+        if stat.S_ISLNK(info.st_mode) or getattr(info,"st_file_attributes",0)&getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",1024):raise DomainError("symlink or reparse point forbidden")
     return candidate
 
-def export_bundle(result,target,*,format="bundle"):
+def export_bundle(result,target,*,format="bundle",media=None):
     from .exchange import export_result
-    return export_result(result,target,format=format)
+    return export_result(result,target,format=format,media=media)
 
 def verify_bundle(root):
     from .exchange import verify_result
@@ -99,3 +106,38 @@ def recover_project(root,target):
     record={"source_revision":data["revision"],"source_sha256":digest(data),"recovered_revision":result["revision"]}
     atomic_write(target/"recovery.json",canonical(record))
     return record
+
+def migrate_project(source,target):
+    """Import the supported legacy bare v1 experiment into a new revisioned project.
+
+    Never mutate the source. Unknown major versions are rejected. Current v1
+    projects are copied with their original revision and canonical bytes.
+    """
+    from .schema import validate
+    source=Path(source)
+    raw=source.read_bytes() if source.stat().st_size<=8_000_000 else None
+    if raw is None:raise DomainError("migration input too large","RESOURCE_LIMIT")
+    data=strict_loads(raw)
+    if not isinstance(data,dict):raise DomainError("expected project object")
+    if "experiment" in data:
+        validate("project",data);Experiment.from_dict(data["experiment"])
+        project=data
+    else:
+        exp=Experiment.from_dict(data)
+        project={"schema_version":"1.0","revision":0,"experiment":exp.to_dict()}
+        validate("project",project)
+    target=Path(target)
+    if target.exists():raise DomainError("migration requires new destination","CONFLICT")
+    target.parent.mkdir(parents=True,exist_ok=True)
+    stage=Path(tempfile.mkdtemp(prefix=".thermo-migrate-",dir=target.parent))
+    import shutil
+    try:
+        atomic_write(stage/"original.json",raw)
+        atomic_write(stage/"project.json",canonical(project))
+        record={"source_sha256":hashlib.sha256(raw).hexdigest(),"project_sha256":digest(project),"source_format":"revisioned-v1" if "experiment" in data else "bare-v1","target_format":"revisioned-v1"}
+        atomic_write(stage/"migration.json",canonical(record))
+        if target.exists():raise DomainError("migration destination exists","CONFLICT")
+        os.rename(stage,target)
+        return record
+    finally:
+        if stage.exists():shutil.rmtree(stage)

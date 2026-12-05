@@ -66,8 +66,8 @@ def fluid_spec(fluid=None):
 def state_query(pair,fluid=None):
     return evaluate_state(StateRequest(fluid_spec(fluid),tuple(pair.items())))
 
-def sweep_query(fixed,axis,values,fluid=None):
-    return sweep(fluid_spec(fluid),fixed,axis,values)
+def sweep_query(fixed,axis,values,fluid=None,chunk_size=256,timeout_s=120.):
+    return sweep(fluid_spec(fluid),fixed,axis,values,chunk_size=chunk_size,timeout_s=timeout_s)
 
 def dome_query(T_K,fluid):
     return saturation_curve(fluid_spec(fluid),T_K)

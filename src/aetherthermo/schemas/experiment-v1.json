@@ -323,6 +323,16 @@
                     "type": "null"
                   }
                 ]
+              },
+              "chunk_size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10001
+              },
+              "timeout_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 600
               }
             },
             "required": [

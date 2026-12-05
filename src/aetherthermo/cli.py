@@ -32,6 +32,7 @@ def main(argv=None):
     s=cmd("export");s.add_argument("result");s.add_argument("--format",default="bundle");s.add_argument("--out",required=True)
     s=cmd("verify");s.add_argument("bundle")
     s=cmd("recover");s.add_argument("project");s.add_argument("--out")
+    s=cmd("migrate");s.add_argument("source");s.add_argument("--out",required=True)
     s=cmd("serve");s.add_argument("--host",default="127.0.0.1");s.add_argument("--port",type=int,default=8772);s.add_argument("--workspace",default="workspace")
     a=p.parse_args(argv)
     try:
@@ -60,6 +61,9 @@ def main(argv=None):
             emit(render_scene(result_at(a.result),scene,a.out) if a.cmd=="render" else video(result_at(a.result),scene,a.out,a.fps,a.seconds));return 0
         elif a.cmd=="export":emit(export_bundle(result_at(a.result),a.out,format=a.format));return 0
         elif a.cmd=="verify":emit({"verified":True,"input_sha256":verify_bundle(a.bundle)["input_sha256"]});return 0
+        elif a.cmd=="migrate":
+            from .storage import migrate_project
+            emit(migrate_project(a.source,a.out));return 0
         elif a.cmd=="recover":
             from .storage import recovery_inventory,recover_project
             emit(recover_project(a.project,a.out) if a.out else recovery_inventory(a.project));return 0
