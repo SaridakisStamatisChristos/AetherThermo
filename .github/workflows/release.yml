@@ -85,4 +85,6 @@ jobs:
             wheelhouse/notices/**
             qualification-benchmarks.json
             screenshots/*.png
+            screenshots/*.mp4
+            screenshots/*-video.json
             docs/graphics/gallery.svg

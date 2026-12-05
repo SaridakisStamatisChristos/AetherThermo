@@ -68,6 +68,7 @@ def decode_arrays(path):
 
 def arrays_from_result(result):
     v=result.get("values") or {};kind=result["model_id"];out={}
+    if not v:return out
     def add(n,data,unit=None):
         a=np.asarray(data,dtype=float);out[n]=(a,np.ones(a.shape,dtype=bool),unit or UNITS.get(n,"1"))
     def rows(group,prefix=""):
@@ -92,8 +93,21 @@ def arrays_from_result(result):
                 else:add(n,v[n])
     if kind=="exchanger" and "profile" in v:
         for n in ("coordinate","hot_K","cold_K"):add("profile_"+n,v["profile"][n],"1" if n=="coordinate" else "K")
+    # Extensive closed-system energy, specific flow energy, and power are distinct.
+    if kind in ("closed_process","steady_component"):
+        basis="J" if kind=="closed_process" else "J/kg"
+        for n in ("heat","work"):
+            if n in v:add(n,[v[n]],basis)
+        for n,unit in (("delta_u","J"),("delta_s","J/K"),("mass_kg","kg"),("approximation_delta_h","J/kg")):
+            if n in v and v[n] is not None:add(n,[v[n]],unit)
+        for n,x in v.get("specific",{}).items():
+            if type(x) in (int,float):add("specific_"+n,[x],"J/(kg K)" if n=="delta_s" else "J/kg")
+    for n,x in (v.get("rates") or {}).items():
+        if type(x) in (int,float):add(n,[x],"kg/s" if n=="mass_flow_kg_s" else "W")
     for n,x in v.items():
-        if n not in out and type(x) in (float,int) and n in UNITS:add(n,[x],UNITS[n])
+        if n not in out and n in UNITS:
+            if type(x) in (float,int):add(n,[x],UNITS[n])
+            elif x is None:out[n]=([0.],[False],UNITS[n])
     return out
 
 def csv_from_arrays(arrays):

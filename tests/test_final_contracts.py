@@ -99,3 +99,23 @@ def test_neutral_exchange_contract(consumer):
         table=bad["payload"]["plot_samples" if consumer=="MathStudio" else "quantities"]
         first=next(iter(table));table[first]["valid"][0]=not table[first]["valid"][0]
         with pytest.raises(DomainError):verify_neutral(bad)
+
+
+def test_exchange_energy_basis_and_invalid_state(tmp_path):
+    from aetherthermo.exchange import arrays_from_result,export_result,verify_result,neutral_exchange,verify_neutral
+    r=run_experiment(Experiment("steady_component",{"pair":{"T":300,"p":1e5},"p_out":2e5,"kind":"compressor","mass_flow":2.}))
+    assert r["qualified"]
+    a=arrays_from_result(r)
+    assert a["heat"][2]==a["work"][2]=="J/kg"
+    assert a["work_W"][2]=="W" and a["mass_flow_kg_s"][2]=="kg/s"
+    assert a["work_W"][0][0]==pytest.approx(2*a["work"][0][0])
+    export_result(r,tmp_path/"component");assert verify_result(tmp_path/"component")==r
+    assert verify_neutral(neutral_exchange(r,"Physics"))==r
+    closed=run_experiment(Experiment("closed_process",{"T":300,"p":1e5,"ratio":2.,"kind":"isothermal","mass":3.}))
+    assert closed["qualified"]
+    a=arrays_from_result(closed)
+    assert a["heat"][2]==a["work"][2]=="J" and a["specific_work"][2]=="J/kg"
+    assert a["work"][0][0]==pytest.approx(3*a["specific_work"][0][0])
+    invalid=run_experiment(Experiment("state",{"pair":{"T":-1,"p":1e5}}))
+    assert not invalid["qualified"] and arrays_from_result(invalid)=={}
+    export_result(invalid,tmp_path/"invalid");assert verify_result(tmp_path/"invalid")==invalid

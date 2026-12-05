@@ -34,6 +34,11 @@ def test_portrait_cycle_artifact(kind,tmp_path):
     r=run_experiment(template(kind));p=tmp_path/(kind+".png")
     render_scene(r,SceneSpec("cycle-ph",1080,1920),p)
     with Image.open(p) as im:assert im.size==(1080,1920)
+    import os,shutil
+    if os.environ.get("AETHER_SCREENSHOTS"):
+        from pathlib import Path
+        evidence=Path(os.environ["AETHER_SCREENSHOTS"]);evidence.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(p,evidence/("portrait-"+kind+".png"))
     fig=plot(r,SceneSpec("cycle-ph",1080,1920))
     try:
         fig.canvas.draw();ax=fig.axes[0]

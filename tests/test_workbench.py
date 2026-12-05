@@ -59,6 +59,10 @@ def test_cpu_render_and_video(tmp_path):
         pytest.skip("local video tools not installed; qualification requires them")
     m=video(r,SceneSpec(width=640,height=360),tmp_path/"field.mp4",fps=30,seconds=2)
     assert m["frames"]==60
+    if os.environ.get("AETHER_SCREENSHOTS"):
+        evidence=Path(os.environ["AETHER_SCREENSHOTS"]);evidence.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(tmp_path/"field.mp4",evidence/"field.mp4")
+        (evidence/"field-video.json").write_text(json.dumps(m),encoding="utf-8")
     from aetherthermo.storage import export_bundle,verify_bundle
     from aetherthermo.contracts import DomainError
     import copy,pytest
@@ -77,6 +81,11 @@ def test_cycle_video_qualification(tmp_path):
     assert m["source_indices"][0]==0 and m["source_indices"][-1]==3
     assert len(m["frame_map"])==60 and len({x["sha256"] for x in m["frame_map"]})>4
     assert m["frame_map"][-1]["reveal_fraction"]==1
+    if os.environ.get("AETHER_SCREENSHOTS"):
+        import shutil
+        evidence=Path(os.environ["AETHER_SCREENSHOTS"]);evidence.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(tmp_path/"otto.mp4",evidence/"otto.mp4")
+        (evidence/"otto-video.json").write_text(json.dumps(m),encoding="utf-8")
 
 def test_video_cancel_never_publishes_manifest(tmp_path):
     import pytest
