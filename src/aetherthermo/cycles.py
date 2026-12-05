@@ -10,7 +10,11 @@ def report(kind, states, legs, refrigerator=False):
     for i,l in enumerate(legs):
         a,b=states[i],states[(i+1)%len(states)]
         compatible(a,b)
-        if l["inlet"]!=a or l["outlet"]!=b: raise DomainError("disconnected cycle leg","NOT_QUALIFIED")
+        # The same physical state may have a different independent-pair provenance.
+        for actual,expected in ((l["inlet"],a),(l["outlet"],b)):
+            compatible(actual,expected)
+            if actual["phase"]!=expected["phase"] or any(not math.isclose(actual[k],expected[k],rel_tol=1e-10,abs_tol=1e-6) for k in ("T","p","v","h","u","s")):
+                raise DomainError("disconnected cycle leg","NOT_QUALIFIED")
         l["id"]=f"L{i+1}"
         l["from_state"]=f"S{i+1}"
         l["to_state"]=f"S{(i+1)%len(states)+1}"
