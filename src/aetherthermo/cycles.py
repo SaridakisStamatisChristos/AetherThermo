@@ -1,9 +1,22 @@
 """Four bounded engineering cycle topologies."""
-from .contracts import FluidSpec, DomainError, number, residual, NumericalPolicy
+from .contracts import FluidSpec, DomainError, number, residual, NumericalPolicy, compatible
+import math
 from .properties import state
 from .processes import component
 
 def report(kind, states, legs, refrigerator=False):
+    if len(states)!=len(legs): raise DomainError("cycle topology mismatch","NOT_QUALIFIED")
+    checks=[]
+    for i,l in enumerate(legs):
+        a,b=states[i],states[(i+1)%len(states)]
+        compatible(a,b)
+        if l["inlet"]!=a or l["outlet"]!=b: raise DomainError("disconnected cycle leg","NOT_QUALIFIED")
+        l["id"]=f"L{i+1}"
+        l["from_state"]=f"S{i+1}"
+        l["to_state"]=f"S{(i+1)%len(states)+1}"
+        key="u" if kind=="otto" else "h"
+        checks.append(residual(f"leg {i+1} first law",[l["heat"],-l["work"],a[key],-b[key]],"J/kg",NumericalPolicy(1e-6)))
+    if not all(x["passed"] for x in checks): raise DomainError("cycle leg first law failed","NOT_QUALIFIED")
     qi=sum(max(0,l["heat"]) for l in legs)
     qo=sum(max(0,-l["heat"]) for l in legs)
     w=sum(l["work"] for l in legs)
@@ -13,10 +26,30 @@ def report(kind, states, legs, refrigerator=False):
     metric=qi/(-w) if refrigerator else w/qi
     if not refrigerator and not 0<metric<1: raise DomainError("invalid engine efficiency","NOT_QUALIFIED")
     return dict(kind=kind,states=states,legs=legs,heat_in=qi,heat_out=qo,net_work=w,
-                efficiency=None if refrigerator else metric,COP=metric if refrigerator else None,residuals=[check],basis="J/kg")
+                efficiency=None if refrigerator else metric,COP=metric if refrigerator else None,residuals=[check,*checks],basis="J/kg",state_ids=[f"S{i+1}" for i in range(len(states))])
 
 def leg(a,b,q,w,kind,path_type="schematic"):
     return dict(inlet=a,outlet=b,heat=q,work=w,kind=kind,path_type=path_type)
+
+def ideal_path(fluid,l,mode,n=41):
+    """Sample an admitted equilibrium path; do not interpolate irreversible legs."""
+    a,b=l["inlet"],l["outlet"]
+    points=[a]
+    for i in range(1,n-1):
+        f=i/(n-1)
+        if mode=="isochoric":
+            point=state(fluid,T=a["T"]+(b["T"]-a["T"])*f,v=a["v"])
+        elif mode=="isobaric":
+            point=state(fluid,T=a["T"]+(b["T"]-a["T"])*f,p=a["p"])
+        elif mode=="isentropic":
+            v=math.exp(math.log(a["v"])+(math.log(b["v"])-math.log(a["v"]))*f)
+            point=state(fluid,T=a["T"]*(a["v"]/v)**(a["gamma"]-1),v=v)
+        else: raise DomainError("unknown equilibrium path")
+        points.append(point)
+    points.append(b)
+    l["path_type"]="equilibrium"
+    l["path"]=points
+    return l
 
 def otto(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=FluidSpec()):
     r=number(compression_ratio,"ratio",positive=True)
@@ -26,8 +59,9 @@ def otto(T1=300.,p1=100000.,compression_ratio=8.,T3=1400.,fluid=FluidSpec()):
     c=state(fluid,T=T3,v=b["v"])
     d=state(fluid,T=T3/r**(gamma-1),v=a["v"])
     if c["T"]<=b["T"] or d["T"]<=a["T"]: raise DomainError("invalid heat ordering")
-    return report("otto",[a,b,c,d],[leg(a,b,0.,a["u"]-b["u"],"adiabatic"),
-        leg(b,c,c["u"]-b["u"],0.,"isochoric"),leg(c,d,0.,c["u"]-d["u"],"adiabatic"),leg(d,a,a["u"]-d["u"],0.,"isochoric")])
+    legs=[leg(a,b,0.,a["u"]-b["u"],"adiabatic"),leg(b,c,c["u"]-b["u"],0.,"isochoric"),leg(c,d,0.,c["u"]-d["u"],"adiabatic"),leg(d,a,a["u"]-d["u"],0.,"isochoric")]
+    for l,mode in zip(legs,("isentropic","isochoric","isentropic","isochoric")):ideal_path(fluid,l,mode)
+    return report("otto",[a,b,c,d],legs)
 
 def brayton(T1=300.,p1=100000.,pressure_ratio=6.,T3=1200.,eta_c=1.,eta_t=1.,fluid=FluidSpec()):
     r=number(pressure_ratio,"ratio",positive=True)
@@ -36,6 +70,9 @@ def brayton(T1=300.,p1=100000.,pressure_ratio=6.,T3=1200.,eta_c=1.,eta_t=1.,flui
     l2=component(fluid,b,p1*r,"heater",T_out=T3); c=l2["outlet"]
     l3=component(fluid,c,p1,"turbine",eta_t); d=l3["outlet"]
     l4=component(fluid,d,p1,"cooler",T_out=T1)
+    if eta_c==1:ideal_path(fluid,l1,"isentropic")
+    if eta_t==1:ideal_path(fluid,l3,"isentropic")
+    ideal_path(fluid,l2,"isobaric");ideal_path(fluid,l4,"isobaric")
     return report("brayton",[a,b,c,d],[l1,l2,l3,l4])
 
 def rankine(p_low=10000.,p_high=3000000.,T_high=700.,eta_p=.85,eta_t=.85):

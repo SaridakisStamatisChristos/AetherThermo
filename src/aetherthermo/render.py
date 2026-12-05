@@ -20,12 +20,17 @@ class SceneSpec:
     width:int=1600
     height:int=900
     theme:str="dark"
+    frame:int|None=None
+    log_pressure:bool=False
     def __post_init__(self):
         integer(self.width,"width",320,3840);integer(self.height,"height",240,2160)
+        if self.frame is not None:integer(self.frame,"frame",0,1000000)
+        if type(self.log_pressure) is not bool:raise DomainError("log_pressure must be boolean")
         if self.theme not in ("dark","light"):raise DomainError("unsupported theme")
         if self.kind not in ("auto","cycle-pv","cycle-ts","cycle-ph","field","profile"):raise DomainError("unsupported scene")
 
 def plot(result,scene=SceneSpec(),frame=None):
+    if frame is None:frame=scene.frame
     v=result.get("values")
     if v is None or result["status"] not in ("VALID","VALID_WITH_WARNINGS","PARTIAL_DOMAIN"):raise DomainError("no valid computed data to plot")
     kind=result["model_id"]
@@ -49,15 +54,20 @@ def plot(result,scene=SceneSpec(),frame=None):
                 legs=v["legs"] if frame is None else v["legs"][:frame+1]
                 for i,l in enumerate(legs):
                     a,b=l["inlet"],l["outlet"]
-                    ax.annotate("",xy=(b[x],b[y]),xytext=(a[x],a[y]),arrowprops={"arrowstyle":"->","color":color,"linestyle":"--","lw":2})
-                ax.plot([],[],color=color,ls="--",label="Schematic endpoint connectors")
+                    if l.get("path"):
+                        pts=l["path"];ax.plot([s[x] for s in pts],[s[y] for s in pts],color=color,lw=2,label="Equilibrium path" if not any(z.get("path") for z in legs[:i]) else None)
+                    else:
+                        ax.plot([a[x],b[x]],[a[y],b[y]],color=color,ls="--",label="Schematic endpoints" if not any(not z.get("path") for z in legs[:i]) else None)
+                    ax.annotate("",xy=(b[x],b[y]),xytext=(a[x],a[y]),arrowprops={"arrowstyle":"->","color":color,"linestyle":"--","alpha":0 if l.get("path") else .8})
             ax.scatter([s[x] for s in states],[s[y] for s in states],color="#ffad66",zorder=3)
             for i,s in enumerate(states):ax.annotate(str(i+1),(s[x],s[y]),xytext=(6,6),textcoords="offset points")
-            ax.set(xlabel=xl,ylabel=yl);ax.legend()
+            ax.set(xlabel=xl,ylabel=yl)
+            if scene.log_pressure and y=="p":ax.set_yscale("log")
+            ax.legend()
         elif kind=="slab":
             a=np.asarray(v["T"]);t=v["times"]
             if scene.kind=="profile" or frame is not None:
-                i=len(t)-1 if frame is None else frame
+                i=len(t)-1 if frame is None else integer(frame,"frame",0,len(t)-1)
                 ax.plot(v["x"],a[i],color=color,lw=2);ax.set(xlabel="Cell center (m)",ylabel="Temperature (K)",ylim=(float(a.min())-1,float(a.max())+1),title=f"t = {t[i]:.6g} s")
             elif len(t)>1:
                 im=ax.pcolormesh(v["x"],t,a,shading="nearest",cmap="inferno")
