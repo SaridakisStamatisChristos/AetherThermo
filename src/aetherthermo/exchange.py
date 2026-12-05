@@ -16,7 +16,7 @@ from .schema import validate
 
 MAX_BYTES=64_000_000
 NAME=re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,48}$")
-UNITS={"T":"K","p":"Pa","h":"J/kg","u":"J/kg","s":"J/(kg K)","rho":"kg/m3","v":"m3/kg","cp":"J/(kg K)","cv":"J/(kg K)","Q":"1","times":"s","x":"m","edges":"m","heat":"J","storage":"J","boundary_inward_W":"W","temperatures":"K","resistances":"K/W","coordinate":"SI","heat_rate":"W","T_hot_out":"K","T_cold_out":"K","LMTD":"K","effectiveness":"1","NTU":"1","C_r":"1","heat_in":"J/kg","heat_out":"J/kg","net_work":"J/kg","efficiency":"1","COP":"1","flux":"W/m2","heat_flux":"W/m2"}
+UNITS={"T":"K","p":"Pa","h":"J/kg","u":"J/kg","s":"J/(kg K)","rho":"kg/m3","v":"m3/kg","cp":"J/(kg K)","cv":"J/(kg K)","Q":"1","times":"s","x":"m","edges":"m","heat":"J","storage":"J","boundary_inward_W":"W","temperatures":"K","resistances":"K/W","coordinate":"SI","heat_rate":"W","T_hot_out":"K","T_cold_out":"K","LMTD":"K","effectiveness":"1","NTU":"1","C_r":"1","heat_in":"J/kg","heat_out":"J/kg","net_work":"J/kg","efficiency":"1","COP":"1","flux":"W/m2","heat_flux":"W/m2","last_step_boundary_inward_W":"W","interface_plus_x_W":"W"}
 
 def encode_arrays(arrays):
     out={};metadata={};total=0
@@ -86,8 +86,8 @@ def arrays_from_result(result):
         for n in ("heat_in","heat_out","net_work","efficiency","COP"):
             if type(v.get(n)) in (int,float):add(n,[v[n]],UNITS[n])
     else:
-        for n in ("times","T","x","edges","heat","storage","boundary_inward_W","temperatures","resistances"):
-            if n in v:
+        for n in ("times","T","x","edges","heat","storage","boundary_inward_W","last_step_boundary_inward_W","interface_plus_x_W","temperatures","resistances","heat_flux"):
+            if n in v and np.asarray(v[n]).size:
                 if n=="temperatures" and any(x is None for x in v[n]):out[n]=([0. if x is None else x for x in v[n]],[x is not None for x in v[n]],"K")
                 else:add(n,v[n])
     if not out and v:
@@ -162,4 +162,17 @@ def verify_result(root):
 def neutral_exchange(result,consumer):
     if consumer not in ("Grid","MathStudio","Scholar","Physics","Fluid"):raise DomainError("unknown consumer")
     validate("result",result)
-    return {"schema_version":"1.0","consumer":consumer,"native_adapter":"unverified","result":result,"result_sha256":digest(result)}
+    arrays=arrays_from_result(result)
+    tables={}
+    for name,(values,mask,unit) in arrays.items():
+        tables[name]={"values":np.asarray(values).tolist(),"valid":np.asarray(mask).tolist(),"unit":unit}
+    v=result.get("values") or {}
+    if consumer=="Grid":
+        payload={"parameters":result["input"]["parameters"],"quantities":tables}
+    elif consumer=="MathStudio":
+        payload={"plot_samples":tables,"model":result["model_id"]}
+    elif consumer=="Scholar":
+        payload={"sources":result["input"].get("sources",[]),"diagnostics":result["diagnostics"],"numerics":result["numerics"],"backend_versions":result["backend_versions"],"result_sha256":digest(result)}
+    else:
+        payload={"property_request":result["input"]["parameters"] if result["model_id"] in ("state","sweep","saturation") else None,"thermal_boundary":{k:x for k,x in result["input"]["parameters"].items() if k in ("left","right","T_left","T_right","T_inf","h","k")},"quantities":tables}
+    return {"schema_version":"1.0","consumer":consumer,"native_adapter":"unverified","payload":payload,"result":result,"result_sha256":digest(result)}

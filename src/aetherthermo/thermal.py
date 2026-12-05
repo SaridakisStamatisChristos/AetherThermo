@@ -84,7 +84,26 @@ def exchanger(C_h,C_c,UA,T_h,T_c,configuration="counterflow"):
     checks=[residual("hot duty",[q,-ch*(th-ho)],"W"),residual("cold duty",[q,-cc*(co-tc)],"W")]
     if lm is not None: checks.append(residual("UA LMTD",[q,-ua*lm],"W"))
     if not 0<=e<=1 or min(d1,d2)<0: raise DomainError("invalid exchanger result","NOT_QUALIFIED")
-    return dict(effectiveness=e if th!=tc else None,model_effectiveness=e,NTU=ntu,heat_rate=q,T_hot_out=ho,T_cold_out=co,terminal_differences=[d1,d2],LMTD=lm,residuals=checks,configuration=configuration)
+    # Exact constant-capacity solution in normalized conductance coordinate.
+    x=np.linspace(0,1,65)
+    if configuration=="parallel":
+        rate=ua*(1/ch+1/cc)
+        delta=(th-tc)*np.exp(-rate*x)
+        partial=(th-tc)*(-np.expm1(-rate*x))/(1/ch+1/cc)
+        hot=th-partial/ch;cold=tc+partial/cc
+    else:
+        rate=ua*(1/cc-1/ch)
+        # Integrate temperature difference from the larger stable terminal.
+        if rate>=0:
+            delta=d2*np.exp(-rate*(1-x))
+            integral=d2*x if rate==0 else d2*np.exp(-rate*(1-x))*(-np.expm1(-rate*x))/rate
+        else:
+            delta=d1*np.exp(rate*x)
+            integral=d1*np.expm1(rate*x)/rate
+        hot=th-ua*integral/ch;cold=hot-delta
+    if not np.all(np.isfinite(hot)&np.isfinite(cold)) or not np.all(hot>=cold-1e-8):raise DomainError("exchanger profile failed","NUMERICAL_FAILURE")
+    checks.extend([residual("hot profile endpoint",[float(hot[-1]),-ho],"K"),residual("cold profile endpoint",[float(cold[-1]),-(tc if configuration=="counterflow" else co)],"K")])
+    return dict(effectiveness=e if th!=tc else None,model_effectiveness=e,NTU=ntu,C_r=r,heat_rate=q,T_hot_out=ho,T_cold_out=co,terminal_differences=[d1,d2],LMTD=lm,residuals=checks,configuration=configuration,profile={"coordinate":x.tolist(),"hot_K":hot.tolist(),"cold_K":cold.tolist(),"basis":"normalized cumulative UA; constant heat capacity rates, no losses"})
 
 def slab(L,A,N,k,rho,cp,initial,left,right,dt,times,method="backward",source=0.,auto=False):
     L=number(L,"L",positive=True);A=number(A,"A",positive=True);N=integer(N,"N",1,2000)

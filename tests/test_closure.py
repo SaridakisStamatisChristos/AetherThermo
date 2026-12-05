@@ -36,3 +36,28 @@ def test_policy_and_cooperative_cancellation():
     def cancel():calls.append(1);return len(calls)>5
     c=run_experiment(template("slab-sine"),cancel=cancel)
     assert c["status"]=="CANCELLED" and c["values"] is None
+
+def test_recovery_keeps_original_and_recreates_checkpoint(tmp_path):
+    from aetherthermo.storage import save_project,recovery_inventory,recover_project,load_project
+    from aetherthermo.sdk import Experiment
+    root=tmp_path/"original";a=template("otto");save_project(root,a)
+    data=a.to_dict();data["parameters"]["compression_ratio"]=9
+    save_project(root,Experiment.from_dict(data),0)
+    (root/"project.json").write_text("interrupted")
+    assert recovery_inventory(root)[0]["valid"] is False
+    dest=tmp_path/"recovered";rec=recover_project(root,dest)
+    assert rec["source_revision"]==0 and load_project(dest).to_dict()==a.to_dict()
+    assert (root/"project.json").read_text()=="interrupted"
+    with pytest.raises(DomainError):recover_project(root,dest)
+
+@pytest.mark.parametrize("ch,cc,config",[(100,100,"counterflow"),(200,100,"counterflow"),(100,200,"counterflow"),(200,100,"parallel")])
+def test_exact_exchanger_profiles(ch,cc,config):
+    from scipy.integrate import solve_ivp
+    from aetherthermo.thermal import exchanger
+    a=exchanger(ch,cc,100,400,300,config);p=a["profile"]
+    start=[400,300 if config=="parallel" else a["T_cold_out"]]
+    sign=1 if config=="parallel" else -1
+    ref=solve_ivp(lambda _,y:[-100*(y[0]-y[1])/ch,sign*100*(y[0]-y[1])/cc],[0,1],start,t_eval=p["coordinate"],rtol=1e-11,atol=1e-10)
+    assert np.allclose(p["hot_K"],ref.y[0],rtol=1e-9)
+    assert np.allclose(p["cold_K"],ref.y[1],rtol=1e-9)
+    assert all(r["passed"] for r in a["residuals"])

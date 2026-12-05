@@ -70,3 +70,32 @@ def export_bundle(result,target,*,format="bundle"):
 def verify_bundle(root):
     from .exchange import verify_result
     return verify_result(root)
+
+def recovery_inventory(root):
+    """Inspect known recovery artifacts without deleting or modifying any bytes."""
+    from .schema import validate
+    root=Path(root)
+    records=[]
+    for name in ("project.json","project.previous.json"):
+        path=contained(root,name)
+        if not path.exists():continue
+        try:
+            data=validate("project",read_json(path))
+            records.append({"path":name,"valid":True,"revision":data["revision"],"sha256":digest(data)})
+        except (DomainError,ValueError,OSError) as exc:records.append({"path":name,"valid":False,"reason":str(exc)[:200]})
+    for path in sorted(root.glob(".thermo-*"))[:256]:
+        if path.is_file() and not path.is_symlink():records.append({"path":path.name,"valid":None,"kind":"uncommitted temporary file"})
+    return records
+
+def recover_project(root,target):
+    """Copy the validated last checkpoint into a new workspace, preserving original data."""
+    from .schema import validate
+    root=Path(root);target=Path(target)
+    if target.exists():raise DomainError("recovery requires a new destination","CONFLICT")
+    data=validate("project",read_json(contained(root,"project.previous.json")))
+    exp=Experiment.from_dict(data["experiment"])
+    target.mkdir(parents=True,exist_ok=False)
+    result=save_project(target,exp)
+    record={"source_revision":data["revision"],"source_sha256":digest(data),"recovered_revision":result["revision"]}
+    atomic_write(target/"recovery.json",canonical(record))
+    return record

@@ -82,10 +82,17 @@ def plot(result,scene=SceneSpec(),frame=None):
             ax.set(xlabel="Resistance interface index (schematic spacing)",ylabel="Temperature (K)")
         elif kind=="exchanger":
             p=result["input"]["parameters"]
-            ax.plot([0,1],[p["T_h"],v["T_hot_out"]],"o--",color="#ff955c",label="Hot endpoints")
-            cold=[p["T_c"],v["T_cold_out"]] if v["configuration"]=="parallel" else [v["T_cold_out"],p["T_c"]]
-            ax.plot([0,1],cold,"o--",color=color,label="Cold endpoints")
-            ax.set(xlabel="Terminal location (schematic)",ylabel="Temperature (K)");ax.legend()
+            profile=v.get("profile")
+            if profile:
+                ax.plot(profile["coordinate"],profile["hot_K"],color="#ff955c",label="Hot stream →")
+                ax.plot(profile["coordinate"],profile["cold_K"],color=color,label="Cold stream ←" if v["configuration"]=="counterflow" else "Cold stream →")
+                ax.set(xlabel="Normalized cumulative conductance (UA)",ylabel="Temperature (K)")
+            else:
+                ax.plot([0,1],[p["T_h"],v["T_hot_out"]],"o--",color="#ff955c",label="Hot endpoints")
+                cold=[p["T_c"],v["T_cold_out"]] if v["configuration"]=="parallel" else [v["T_cold_out"],p["T_c"]]
+                ax.plot([0,1],cold,"o--",color=color,label="Cold endpoints")
+                ax.set(xlabel="Terminal location (schematic)",ylabel="Temperature (K)")
+            ax.legend()
         elif kind in ("saturation","sweep"):
             groups=[("liquid",v["liquid"]),("vapor",v["vapor"])] if kind=="saturation" else [("sweep",v)]
             for label,group in groups:
@@ -119,7 +126,8 @@ def render_scene(result,scene,target):
             fig.savefig(stream,format=target.suffix[1:],dpi=100,metadata={"Date":None} if target.suffix==".svg" else {})
         atomic_write(target,stream.getvalue())
     finally:plt.close(fig)
-    return {"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"format":target.suffix[1:]}
+    from dataclasses import asdict
+    return {"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"scene_sha256":digest(asdict(scene)),"scene":asdict(scene),"format":target.suffix[1:]}
 
 def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
     fps=integer(fps,"fps",1,60);seconds=integer(seconds,"seconds",1,30)
@@ -167,6 +175,7 @@ def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
         if abs(float(meta["duration"])-count/fps)>1/fps:raise DomainError("duration verification failed","NUMERICAL_FAILURE")
         check_cancel()
         atomic_write(target,out.read_bytes())
-    manifest={"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"fps":fps,"frames":count,"source_indices":indices,"timeline":"sample snap or pedagogical endpoint reveal","probe":meta}
+    from dataclasses import asdict
+    manifest={"scene_sha256":digest(asdict(scene)),"scene":asdict(scene),"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"fps":fps,"frames":count,"source_indices":indices,"timeline":"sample snap or pedagogical endpoint reveal","probe":meta}
     atomic_write(target.with_suffix(".manifest.json"),json.dumps(manifest,allow_nan=False).encode())
     return manifest
