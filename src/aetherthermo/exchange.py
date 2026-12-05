@@ -20,7 +20,7 @@ UNITS={"T":"K","p":"Pa","h":"J/kg","u":"J/kg","s":"J/(kg K)","rho":"kg/m3","v":"
 
 def encode_arrays(arrays):
     out={};metadata={};total=0
-    for name,pair in arrays.items():
+    for name,pair in sorted(arrays.items()):
         if not NAME.fullmatch(name) or name.endswith("__valid"):raise DomainError("invalid array name")
         values,mask,unit=pair
         a=np.asarray(values);m=np.asarray(mask)
@@ -114,7 +114,7 @@ def csv_from_arrays(arrays):
     # Long form is unambiguous across arrays of differing shape.
     s=io.StringIO(newline="");w=csv.writer(s,lineterminator="\n")
     w.writerow(["quantity","index","value","valid","units"])
-    for n,(data,mask,unit) in arrays.items():
+    for n,(data,mask,unit) in sorted(arrays.items()):
         a=np.asarray(data,dtype=float);m=np.asarray(mask)
         for idx in np.ndindex(a.shape):
             w.writerow([n,":".join(map(str,idx)),format(a[idx],".17g") if m[idx] else "",int(m[idx]),unit])
