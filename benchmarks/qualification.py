@@ -41,10 +41,10 @@ def main():
         assert all(all(x["passed"] for x in s["residuals"]) for s in a)
     w["heos_1000_Tp"]=measure(real,7,5.)
     for n,steps,method,target in ((200,2000,"forward",5.),(1000,500,"backward",5.)):
-        dt=1/(4*n*n) if method=="forward" else .0001
+        dt=2**-18 if method=="forward" else 2**-14
         def thermal():
-            a=slab(1,1,n,1,1,1,300,{"kind":"dirichlet","T":400},{"kind":"adiabatic"},dt,np.linspace(dt,dt*steps,100).tolist(),method=method)
-            assert all(x["passed"] for x in a["residuals"])
+            a=slab(1,1,n,1,1,1,300,{"kind":"dirichlet","T":400},{"kind":"adiabatic"},dt,(dt*np.arange(steps//100,steps+1,steps//100)).tolist(),method=method)
+            assert a["steps"]==steps and all(x["passed"] for x in a["residuals"])
         w[method+"_slab"]=measure(thermal,7,target)
     ch=np.linspace(50,200,10000);cc=np.full(10000,125.);ua=np.full(10000,100.);th=np.full(10000,400.);tc=np.full(10000,300.)
     def duty():

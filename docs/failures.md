@@ -13,3 +13,5 @@
 - Scoped run 47544494855: numeric tests passed; portrait export reached actual PNG output, media filename validation failed because a raw regex had two backslashes before the extension. Corrected literal regex, retained test.
 
 - Scoped run 47545358342: 164 passed, one failed because original display quantity metadata was still restricted to string-only display values. Extend all three embedded/public schemas to allow the exact typed quantity provenance object; retain the regression and all earlier acceptance checks.
+
+- Integrated run 47545659145, Ubuntu 3.11: 175 tests passed, browser comparison assertion failed on a vertical T–s isentropic segment with a zero-width SVG bounding box. The curve was present with real data and purple stroke. Use P–v for visible nondegenerate overlay and assert all four paths plus actual sampled point count; retain comparison, undo/redo, narrow, invalid-gallery and all-18 browser requirements.
