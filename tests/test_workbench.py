@@ -59,3 +59,11 @@ def test_cpu_render_and_video(tmp_path):
         pytest.skip("local video tools not installed; qualification requires them")
     m=video(r,SceneSpec(width=640,height=360),tmp_path/"field.mp4",fps=30,seconds=2)
     assert m["frames"]==60
+
+def test_cycle_video_qualification(tmp_path):
+    import os,pytest
+    if not os.environ.get("AETHER_REQUIRE_VIDEO"):pytest.skip("integrated video qualification")
+    r=run_experiment(template("otto"))
+    m=video(r,SceneSpec(kind="cycle-pv",width=640,height=360),tmp_path/"otto.mp4",fps=30,seconds=2)
+    assert m["frames"]==60
+    assert m["source_indices"][0]==0 and m["source_indices"][-1]==3

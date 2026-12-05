@@ -1,0 +1,76 @@
+"""Actual local Chromium workflows; required, not skipped, in qualification."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import time
+from urllib.request import urlopen
+import pytest
+from aetherthermo.examples import TEMPLATES
+@pytest.mark.skipif(not os.environ.get("AETHER_REQUIRE_BROWSER"),reason="browser qualification lane only")
+def test_real_browser(tmp_path):
+    from playwright.sync_api import sync_playwright,expect
+    with socket.socket() as s:
+        s.bind(("127.0.0.1",0));port=s.getsockname()[1]
+    base=f"http://127.0.0.1:{port}"
+    from aetherthermo.studio import serve
+    script="from aetherthermo.studio import serve; import sys; serve(sys.argv[1],int(sys.argv[2]))"
+    # A real file with main guard is needed for multiprocessing spawn.
+    f=tmp_path/"server.py";f.write_text("if __name__=='__main__':\n    "+script+"\n",encoding="utf-8")
+    with (tmp_path/"server.log").open("w") as log:
+        proc=subprocess.Popen([sys.executable,str(f),str(tmp_path/"workspace"),str(port)],stdout=log,stderr=log)
+        try:
+            for _ in range(150):
+                try:
+                    with urlopen(base+"/api/v1/health",timeout=1):break
+                except OSError:time.sleep(.2)
+            else:pytest.fail("local studio did not start")
+            with sync_playwright() as pw:
+                browser=pw.chromium.launch()
+                page=browser.new_page(viewport={"width":1280,"height":720})
+                external=[]
+                def route(r):
+                    if r.request.url.startswith(base+"/"):r.continue_()
+                    else:external.append(r.request.url);r.abort()
+                page.route("**/*",route)
+                page.goto(base)
+                expect(page.locator("#template option")).to_have_count(len(TEMPLATES))
+                page.locator("#template").select_option("otto")
+                page.locator("#load").click()
+                page.locator("#run").click()
+                expect(page.locator("#status")).to_contain_text("VALID",timeout=60000)
+                expect(page.locator("#state-table tbody tr")).to_have_count(4)
+                page.locator("#state-table tbody tr").nth(2).click()
+                expect(page.locator("#state-table tbody tr").nth(2)).to_have_attribute("aria-selected","true")
+                expect(page.locator("#figure")).to_be_visible(timeout=60000)
+                first=json.loads(page.locator("#result").inner_text())
+                exp=json.loads(page.locator("#draft").input_value());exp["parameters"]["compression_ratio"]=9
+                page.locator("#draft").fill(json.dumps(exp))
+                page.locator("#run").click()
+                expect(page.locator("#history option")).to_have_count(2,timeout=60000)
+                expect(page.locator("#run")).to_be_enabled(timeout=60000)
+                second=json.loads(page.locator("#result").inner_text())
+                assert first["values"]["efficiency"]!=second["values"]["efficiency"]
+                page.reload()
+                expect(page.locator("#template option")).to_have_count(len(TEMPLATES))
+                page.locator("#open").click()
+                expect(page.locator("#history option")).to_have_count(2,timeout=60000)
+                expect(page.locator("#figure")).to_be_visible(timeout=60000)
+                out=Path(os.environ.get("AETHER_SCREENSHOTS",str(tmp_path)));out.mkdir(parents=True,exist_ok=True)
+                page.screenshot(path=str(out/"otto-1280.png"))
+                page.set_viewport_size({"width":1920,"height":1080})
+                page.locator("#template").select_option("slab-insulated");page.locator("#load").click()
+                page.locator("#run").click()
+                expect(page.locator("#timebar")).to_be_visible(timeout=60000)
+                page.locator("#sample").focus();page.keyboard.press("End")
+                expect(page.locator("#sample-label")).not_to_have_text("t = 0 s")
+                expect(page.locator("#figure")).to_be_visible(timeout=60000)
+                page.screenshot(path=str(out/"slab-1920.png"))
+                assert not external,external
+                browser.close()
+        finally:
+            proc.terminate()
+            try:proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:proc.kill();proc.wait()

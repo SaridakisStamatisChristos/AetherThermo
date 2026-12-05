@@ -32,3 +32,14 @@ Ideal gas, HEOS pure fluids, IF97 water, quasi-static paths, steady components, 
 `python -m pip install '.[studio,test]'` then `python -m pytest`. The [master handoff](docs/Master-Implementation-Handoff.md) preserves A–L and all scientific contracts. [Evidence ledger](docs/evidence-ledger.json) starts open; passing individual tests does not establish full release qualification.
 
 No safety-critical equipment certification or industrial design claims. Project license pending owner choice; dependency notices are separate.
+
+## Offline installation and qualification
+
+On a connected machine with the same OS, CPU architecture and Python minor version, run
+`python tools/wheelhouse.py wheelhouse --extras studio`. Transfer the complete wheelhouse
+including the generated hash lock and manifest. Set `AETHER_WHEELHOUSE` to its absolute path
+before running the native installer; pip uses no index and verifies every wheel hash.
+The manifest records actual package metadata and wheel hashes; it is not legal clearance.
+The installer refuses an unrelated existing .venv. Browser automation is a test-only extra,
+not a runtime dependency. Runtime network isolation tests block Python socket connections
+and browser requests outside the loopback origin; this is not an OS-level sandbox.

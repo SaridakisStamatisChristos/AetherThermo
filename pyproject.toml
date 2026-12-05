@@ -12,6 +12,7 @@ dependencies = ["numpy==2.2.6", "scipy==1.15.3", "CoolProp==7.1.0", "jsonschema=
 [project.optional-dependencies]
 studio = ["matplotlib==3.10.3", "fastapi==0.115.12", "uvicorn==0.34.3"]
 test = ["pytest==8.3.5", "hypothesis==6.131.9", "httpx==0.28.1"]
+browser = ["playwright==1.52.0"]
 
 [project.scripts]
 aetherthermo = "aetherthermo.cli:main"
