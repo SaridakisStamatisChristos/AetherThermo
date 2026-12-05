@@ -59,6 +59,14 @@ def test_cpu_render_and_video(tmp_path):
         pytest.skip("local video tools not installed; qualification requires them")
     m=video(r,SceneSpec(width=640,height=360),tmp_path/"field.mp4",fps=30,seconds=2)
     assert m["frames"]==60
+    from aetherthermo.storage import export_bundle,verify_bundle
+    from aetherthermo.contracts import DomainError
+    import copy,pytest
+    bundle=tmp_path/"video-bundle"
+    export_bundle(r,bundle,media={"field.mp4":{"path":tmp_path/"field.mp4","manifest":m}})
+    assert verify_bundle(bundle)==r
+    bad=copy.deepcopy(m);bad["frame_map"][2]["source_time_s"]=-1
+    with pytest.raises(DomainError):export_bundle(r,tmp_path/"bad-video",media={"field.mp4":{"path":tmp_path/"field.mp4","manifest":bad}})
 
 def test_cycle_video_qualification(tmp_path):
     import os,pytest

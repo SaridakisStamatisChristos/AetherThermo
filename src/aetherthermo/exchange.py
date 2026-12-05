@@ -106,6 +106,32 @@ def csv_from_arrays(arrays):
             w.writerow([n,":".join(map(str,idx)),format(a[idx],".17g") if m[idx] else "",int(m[idx]),unit])
     return s.getvalue().encode("utf-8")
 
+def validate_media_record(result,name,record):
+    """Check media identity and complete animation clock against frozen data."""
+    validate("scene",record["scene"])
+    if record.get("result_sha256")!=digest(result) or record.get("scene_sha256")!=digest(record["scene"]):
+        raise DomainError("media provenance mismatch")
+    if name.endswith(".mp4"):
+        frames=record.get("frames");fps=record.get("fps")
+        if type(frames) is not int or not 1<=frames<=360 or type(fps) is not int or not 1<=fps<=60:raise DomainError("invalid animation clock")
+        v=result.get("values") or {}
+        size=len(v.get("path",v.get("legs",v.get("times",[]))))
+        mapping=record.get("frame_map",[]);indices=record.get("source_indices",[])
+        if not size or len(mapping)!=frames or len(indices)!=frames:raise DomainError("invalid frame inventory")
+        for i,(entry,j) in enumerate(zip(mapping,indices)):
+            if type(j) is not int or not 0<=j<size or entry.get("index")!=i or entry.get("source_index")!=j or entry.get("presentation_s")!=i/fps or not re.fullmatch(r"[a-f0-9]{64}",entry.get("sha256","")):raise DomainError("invalid frame identity")
+            if entry.get("source_time_s")!=(v["times"][j] if "times" in v else None):raise DomainError("frame physical time mismatch")
+            fraction=entry.get("reveal_fraction")
+            if "legs" in v:
+                if type(fraction) not in (int,float) or not 0<=fraction<=1:raise DomainError("invalid reveal fraction")
+            elif fraction is not None:raise DomainError("unexpected reveal fraction")
+        if indices!=sorted(indices) or indices[0]!=0 or (frames>1 and indices[-1]!=size-1):raise DomainError("invalid timeline ordering")
+        probe=record.get("probe",{})
+        try:
+            if int(probe["nb_read_frames"])!=frames or probe["codec_name"]!="h264" or int(probe["width"])!=record["scene"]["width"] or int(probe["height"])!=record["scene"]["height"] or abs(float(probe["duration"])-frames/fps)>1/fps:raise DomainError("video probe mismatch")
+        except (KeyError,ValueError,TypeError) as exc:raise DomainError("invalid video probe") from exc
+    elif record.get("format")!=Path(name).suffix[1:]:raise DomainError("still format mismatch")
+
 def export_result(result,target,*,format="bundle",media=None):
     validate("result",result)
     target=Path(target)
@@ -143,6 +169,7 @@ def export_result(result,target,*,format="bundle",media=None):
                 if raw is None:raise DomainError("media budget","RESOURCE_LIMIT")
                 sha=hashlib.sha256(raw).hexdigest()
                 if record.get("sha256")!=sha or record.get("result_sha256")!=digest(result) or record.get("scene_sha256")!=digest(record.get("scene")):raise DomainError("media provenance mismatch")
+                validate_media_record(result,name,record)
                 if source.suffix.lower()!=Path(name).suffix:raise DomainError("media extension mismatch")
                 dest="media/"+name;atomic_write(stage/dest,raw);hashes[dest]=sha;assets[dest]=record
         manifest={"schema_version":"1.0","format":"aetherthermo.exchange","files":hashes,"arrays":metadata,"input_sha256":result["input_sha256"],"model_id":result["model_id"],"native_adapters":"unverified","media":assets}
@@ -167,7 +194,7 @@ def verify_result(root):
     if digest({"input":result["input"],"policy":result["numerics"],"versions":result["backend_versions"]})!=result["fingerprint"]:raise DomainError("run fingerprint mismatch")
     for name,record in media.items():
         if record.get("sha256")!=m["files"][name] or record.get("result_sha256")!=digest(result) or record.get("scene_sha256")!=digest(record.get("scene")):raise DomainError("media provenance mismatch")
-        validate("scene",record["scene"])
+        validate_media_record(result,name,record)
     expected=arrays_from_result(result)
     if bool(expected)!=("arrays.npz" in names) or set(m["arrays"])!=set(expected):raise DomainError("required array inventory missing or unexpected")
     if "arrays.npz" in names:

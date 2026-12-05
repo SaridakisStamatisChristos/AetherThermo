@@ -30,7 +30,42 @@
       }
     },
     "arrays": {
-      "type": "object"
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_]{0,48}$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "shape": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 3,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "dtype": {
+            "const": "float64"
+          },
+          "units": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mask": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,48}__valid$"
+          }
+        },
+        "required": [
+          "shape",
+          "dtype",
+          "units",
+          "mask"
+        ],
+        "additionalProperties": false
+      }
     },
     "input_sha256": {
       "type": "string",
