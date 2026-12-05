@@ -2,8 +2,6 @@ name: Scoped development verification
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [implementation/a-f]
 permissions:
   contents: read
 concurrency:

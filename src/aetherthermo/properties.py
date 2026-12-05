@@ -53,9 +53,23 @@ def if97_inverse(x, PropsSI, name):
             return {"p":p,"Q":(target-a)/(b-a)}, "saturation_lever"
         # CoolProp rejects P,T pairs within its saturation proximity band.
         # Leave the gap explicitly unresolved, rather than force a phase.
+        # IF97 7.1 rejects P,T within 3.3e-3 percent in *pressure*.
+        # Find a valid bracketing endpoint, moving only the bracket (never
+        # the requested state). The output residual still must close.
+        direction=-1 if target<a else 1
         offset=max(1e-4,ts*2e-6)
-        if target<a:hi=min(hi,ts-offset)
-        else:lo=max(lo,ts+offset)
+        for _ in range(16):
+            edge=ts+direction*offset
+            if not lo<edge<hi:raise DomainError("no valid saturation-side bracket","OUT_OF_DOMAIN")
+            try:
+                PropsSI(key,"P",p,"T",edge,name)
+                break
+            except ValueError as exc:
+                if "saturation" not in str(exc).lower():raise
+                offset*=2
+        else:raise DomainError("no valid saturation-side bracket","AMBIGUOUS_PHASE")
+        if direction<0:hi=edge
+        else:lo=edge
     if lo>=hi:raise DomainError("no admissible IF97 temperature bracket","OUT_OF_DOMAIN")
     def fun(t):return PropsSI(key,"P",p,"T",t,name)-target
     fl,fh=fun(lo),fun(hi)
