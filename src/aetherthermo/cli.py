@@ -32,6 +32,8 @@ def main(argv=None):
         else:s.add_argument("--format",choices=["png","svg"])
     s=cmd("export");s.add_argument("result");s.add_argument("--format",default="bundle");s.add_argument("--out",required=True);s.add_argument("--media",action="append",default=[],help="PATH=MANIFEST_JSON")
     s=cmd("verify");s.add_argument("bundle")
+    s=cmd("neutral-export");s.add_argument("result");s.add_argument("--consumer",required=True,choices=["Grid","MathStudio","Scholar","Physics","Fluid"]);s.add_argument("--out",required=True)
+    s=cmd("neutral-verify");s.add_argument("packet")
     s=cmd("recover");s.add_argument("project");s.add_argument("--out")
     s=cmd("migrate");s.add_argument("source");s.add_argument("--out",required=True)
     s=cmd("serve");s.add_argument("--host",default="127.0.0.1");s.add_argument("--port",type=int,default=8772);s.add_argument("--workspace",default="workspace")
@@ -75,6 +77,14 @@ def main(argv=None):
             for item in a.media:
                 path,manifest=item.split("=",1);media[Path(path).name]={"path":path,"manifest":read_json(manifest)}
             emit(export_bundle(result_at(a.result),a.out,format=a.format,media=media));return 0
+        elif a.cmd=="neutral-export":
+            from .exchange import neutral_exchange,verify_neutral
+            packet=neutral_exchange(result_at(a.result),a.consumer);verify_neutral(packet)
+            if Path(a.out).exists():raise DomainError("neutral packet destination exists","CONFLICT")
+            atomic_write(a.out,canonical(packet));emit({"sha256":packet["result_sha256"],"native_adapter":"unverified"});return 0
+        elif a.cmd=="neutral-verify":
+            from .exchange import verify_neutral
+            result=verify_neutral(read_json(a.packet));emit({"verified":True,"input_sha256":result["input_sha256"]});return 0
         elif a.cmd=="verify":emit({"verified":True,"input_sha256":verify_bundle(a.bundle)["input_sha256"]});return 0
         elif a.cmd=="migrate":
             from .storage import migrate_project

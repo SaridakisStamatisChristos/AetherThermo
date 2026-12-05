@@ -224,4 +224,14 @@ def neutral_exchange(result,consumer):
         payload={"sources":result["input"].get("sources",[]),"diagnostics":result["diagnostics"],"numerics":result["numerics"],"backend_versions":result["backend_versions"],"result_sha256":digest(result)}
     else:
         payload={"property_request":result["input"]["parameters"] if result["model_id"] in ("state","sweep","saturation") else None,"thermal_boundary":{k:x for k,x in result["input"]["parameters"].items() if k in ("left","right","T_left","T_right","T_inf","h","k")},"quantities":tables}
-    return {"schema_version":"1.0","consumer":consumer,"native_adapter":"unverified","payload":payload,"result":result,"result_sha256":digest(result)}
+    return {"schema_version":"1.0","consumer":consumer,"native_adapter":"unverified","pressure_basis":"absolute","units_system":"SI","payload":payload,"result":result,"result_sha256":digest(result)}
+
+def verify_neutral(packet):
+    """Validate a neutral consumer packet against independently retained run data."""
+    validate("neutral-exchange",packet)
+    result=validate("result",packet["result"])
+    if digest(result["input"])!=result["input_sha256"] or digest({"input":result["input"],"policy":result["numerics"],"versions":result["backend_versions"]})!=result["fingerprint"]:
+        raise DomainError("neutral run identity mismatch")
+    expected=neutral_exchange(result,packet["consumer"])
+    if canonical(expected)!=canonical(packet):raise DomainError("neutral packet payload, units, masks or identity mismatch")
+    return result

@@ -80,3 +80,22 @@ def test_link_escape(tmp_path):
     finally:
         if link.is_symlink():link.unlink()
         else:link.rmdir()
+
+@pytest.mark.parametrize("consumer",["Grid","MathStudio","Scholar","Physics","Fluid"])
+def test_neutral_exchange_contract(consumer):
+    from aetherthermo.exchange import neutral_exchange,verify_neutral
+    r=run_experiment(template("water-saturation"))
+    packet=neutral_exchange(r,consumer)
+    assert verify_neutral(packet)==r
+    for key,value in (("pressure_basis","gauge"),("schema_version","2.0"),("result_sha256","0"*64)):
+        bad=copy.deepcopy(packet);bad[key]=value
+        with pytest.raises(DomainError):verify_neutral(bad)
+    if consumer!="Scholar":
+        bad=copy.deepcopy(packet)
+        table=bad["payload"]["plot_samples" if consumer=="MathStudio" else "quantities"]
+        first=next(iter(table));table[first]["unit"]="wrong"
+        with pytest.raises(DomainError):verify_neutral(bad)
+        bad=copy.deepcopy(packet)
+        table=bad["payload"]["plot_samples" if consumer=="MathStudio" else "quantities"]
+        first=next(iter(table));table[first]["valid"][0]=not table[first]["valid"][0]
+        with pytest.raises(DomainError):verify_neutral(bad)
