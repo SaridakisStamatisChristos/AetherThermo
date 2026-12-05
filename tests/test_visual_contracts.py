@@ -56,3 +56,15 @@ def test_partial_sweep_gap_and_constant_field():
         assert fig.axes[1].get_ylabel()=="Temperature (K)"
         assert np.allclose(mesh.get_coordinates()[0,:,0],r["values"]["edges"])
     finally:plt.close(fig)
+
+def test_otto_work_integral_and_escaped_title(tmp_path):
+    e=template("otto").to_dict()
+    e["title"]="<script>alert(1)</script>"
+    r=run_experiment(Experiment.from_dict(e))
+    v=r["values"]
+    work=sum(np.trapezoid([s["p"] for s in leg["path"]],[s["v"] for s in leg["path"]]) for leg in v["legs"])
+    assert work==pytest.approx(v["net_work"],rel=.004)
+    path=tmp_path/"figure.svg";render_scene(r,SceneSpec("cycle-pv"),path)
+    from xml.etree import ElementTree as ET
+    root=ET.parse(path).getroot()
+    assert not any(n.tag.rsplit("}",1)[-1]=="script" for n in root.iter())

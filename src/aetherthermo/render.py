@@ -130,6 +130,22 @@ def render_scene(result,scene,target):
     from dataclasses import asdict
     return {"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"scene_sha256":digest(asdict(scene)),"scene":asdict(scene),"format":target.suffix[1:]}
 
+def _capture_cancel(args,check_cancel,timeout):
+    """Bound and reap external command even when cancellation arrives during probing."""
+    with subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.PIPE) as proc:
+        deadline=time.monotonic()+timeout
+        try:
+            while True:
+                check_cancel()
+                try:
+                    output,error=proc.communicate(timeout=.1)
+                    if proc.returncode:raise DomainError("external media command failed","NUMERICAL_FAILURE")
+                    return output
+                except subprocess.TimeoutExpired:
+                    if time.monotonic()>=deadline:raise DomainError("external media command deadline","RESOURCE_LIMIT")
+        finally:
+            if proc.poll() is None:proc.kill();proc.communicate()
+
 def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
     fps=integer(fps,"fps",1,60);seconds=integer(seconds,"seconds",1,30)
     def check_cancel():
@@ -149,6 +165,8 @@ def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
     target=Path(target)
     if target.suffix.lower()!=".mp4":raise DomainError("MP4 required")
     target.parent.mkdir(parents=True,exist_ok=True)
+    if target.exists() or target.with_suffix(".manifest.json").exists():raise DomainError("video destination exists","CONFLICT")
+    encoder=_capture_cancel([ffmpeg,"-version"],check_cancel,10).decode("utf-8",errors="replace").splitlines()[0]
     indices=[round(i*(n-1)/max(1,count-1)) for i in range(count)]
     reveals=[None]*count
     if "legs" in v:
@@ -178,12 +196,17 @@ def video(result,scene,target,fps=24,seconds=3,*,cancel=None):
                 if proc.poll() is None:
                     proc.kill();proc.wait()
         check_cancel()
-        meta=json.loads(subprocess.check_output([probe,"-v","error","-count_frames","-select_streams","v:0","-show_streams","-of","json",str(out)],timeout=30))["streams"][0]
+        meta=json.loads(_capture_cancel([probe,"-v","error","-count_frames","-select_streams","v:0","-show_streams","-of","json",str(out)],check_cancel,30))["streams"][0]
         if int(meta["nb_read_frames"])!=count or meta["codec_name"]!="h264" or meta["width"]!=scene.width or meta["height"]!=scene.height:raise DomainError("video verification failed","NUMERICAL_FAILURE")
         if abs(float(meta["duration"])-count/fps)>1/fps:raise DomainError("duration verification failed","NUMERICAL_FAILURE")
         check_cancel()
-        atomic_write(target,out.read_bytes())
+        raw=out.read_bytes()
     from dataclasses import asdict
-    manifest={"scene_sha256":digest(asdict(scene)),"scene":asdict(scene),"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),"result_sha256":digest(result),"fps":fps,"frames":count,"source_indices":indices,"frame_map":[{"index":i,"presentation_s":i/fps,"source_index":j,"source_time_s":v["times"][j] if "times" in v else None,"reveal_fraction":reveals[i],"sha256":frame_hashes[i]} for i,j in enumerate(indices)],"timeline":"actual sample snap" if "times" in v else "pedagogical path or schematic endpoint reveal; not physical time","encoder":subprocess.check_output([ffmpeg,"-version"],text=True,timeout=10).splitlines()[0],"probe":meta}
-    atomic_write(target.with_suffix(".manifest.json"),json.dumps(manifest,allow_nan=False).encode())
+    manifest={"scene_sha256":digest(asdict(scene)),"scene":asdict(scene),"sha256":hashlib.sha256(raw).hexdigest(),"result_sha256":digest(result),"fps":fps,"frames":count,"source_indices":indices,"frame_map":[{"index":i,"presentation_s":i/fps,"source_index":j,"source_time_s":v["times"][j] if "times" in v else None,"reveal_fraction":reveals[i],"sha256":frame_hashes[i]} for i,j in enumerate(indices)],"timeline":"actual sample snap" if "times" in v else "pedagogical path or schematic endpoint reveal; not physical time","encoder":encoder,"probe":meta}
+    check_cancel()
+    atomic_write(target,raw)
+    try:
+        atomic_write(target.with_suffix(".manifest.json"),json.dumps(manifest,allow_nan=False).encode())
+    except BaseException:
+        target.unlink(missing_ok=True);raise
     return manifest

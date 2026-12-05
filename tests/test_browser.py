@@ -64,6 +64,21 @@ def test_real_browser(tmp_path):
                 assert overlay.first.evaluate("(p) => p.points.numberOfItems === 41 && p.getBBox().width > 0 && p.getBBox().height > 0")
                 page.locator("#clear-comparison").click()
                 expect(page.locator("#comparison-note")).to_have_text("")
+                # A delayed comparison must not reappear after explicit clear.
+                pending=[]
+                def hold_compare(route):pending.append(route)
+                page.route("**/api/v1/compare/**",hold_compare)
+                page.locator("#compare").click()
+                for _ in range(50):
+                    if pending:break
+                    page.wait_for_timeout(20)
+                assert pending
+                page.locator("#clear-comparison").click()
+                pending.pop().continue_()
+                page.unroute("**/api/v1/compare/**",hold_compare)
+                page.wait_for_timeout(250)
+                expect(page.locator("#comparison-note")).to_have_text("")
+                assert page.locator("#liveplot polyline[stroke=\"#a997f5\"]").count()==0
                 page.locator("#undo").click();assert json.loads(page.locator("#draft").input_value())["parameters"]["compression_ratio"]==8
                 page.locator("#redo").click();assert json.loads(page.locator("#draft").input_value())["parameters"]["compression_ratio"]==9
                 page.reload()

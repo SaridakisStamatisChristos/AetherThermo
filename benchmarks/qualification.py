@@ -51,7 +51,7 @@ def workload(name):
             b=ideal_tp(f,t,p);assert b.valid.all()
             assert np.allclose(b.values["h"]-b.values["u"],p*b.values["v"],rtol=1e-10,atol=1e-6)
         yield run,7,2.
-    elif name in ("heos_1000_Tp","direct_heos_1000_Tp"):
+    elif name in ("heos_1000_Tp","direct_heos_1000_Tp","provider_equivalence"):
         from CoolProp.CoolProp import PropsSI,PhaseSI
         fluid=FluidSpec("Water","HEOS",reference_id="provider-default")
         temperatures=[300+i*.02 for i in range(1000)]
@@ -71,12 +71,12 @@ def workload(name):
             assert all(all(x["passed"] for x in s["residuals"]) for s in rows)
             return rows
         # Both paths evaluate the same input pairs and physical outputs, not enthalpy alone.
-        a,b=direct(),wrapped()
-        for x,y in zip(a,b):
-            assert x["phase"]==y["phase"] and x["Q"]==y["Q"]
-            assert np.allclose([x[k] for k in (*keys,"v")],[y[k] for k in (*keys,"v")],rtol=1e-10,atol=1e-6)
-        del a,b
-        yield (direct if name.startswith("direct") else wrapped),7,5.
+        def equivalence():
+            a,b=direct(),wrapped()
+            for x,y in zip(a,b):
+                assert x["phase"]==y["phase"] and x["Q"]==y["Q"]
+                assert np.allclose([x[k] for k in (*keys,"v")],[y[k] for k in (*keys,"v")],rtol=1e-10,atol=1e-6)
+        yield (equivalence if name=="provider_equivalence" else direct if name.startswith("direct") else wrapped),7,5.
     elif name in ("forward_slab","backward_slab"):
         n,steps,method=(200,2000,"forward") if name=="forward_slab" else (1000,500,"backward")
         dt=2**-18 if method=="forward" else 2**-14
@@ -123,6 +123,8 @@ def main():
             "memory_scope":"Per isolated process high-water mark including imports and warmup; external encoder memory excluded."}
     names=["ideal_100000_Tp","heos_1000_Tp","direct_heos_1000_Tp","forward_slab","backward_slab","exchanger_10000_duty_only","png_1920x1080"]
     if "--video" in sys.argv:names.append("video_300_frames_1280x720")
+    with workload("provider_equivalence") as (check,_,__):check()
+    report["provider_equivalence_passed"]=True
     for name in names:
         raw=subprocess.check_output([sys.executable,str(Path(__file__).resolve()),"--workload",name],text=True,timeout=900)
         report["workloads"][name]=json.loads(raw)

@@ -146,3 +146,24 @@ def test_all_installed_gallery_cli(tmp_path):
         p=subprocess.run([sys.executable,"-m","aetherthermo.cli","run",str(folder),"--json"],cwd=tmp_path,capture_output=True,text=True,check=True)
         result=json.loads(p.stdout);direct=run_experiment(template(name))
         assert result["qualified"] and result["input_sha256"]==direct["input_sha256"] and result["values"]==direct["values"]
+
+def test_media_subprocess_cancellation_reaps(tmp_path):
+    import pytest
+    from aetherthermo.render import _capture_cancel
+    from aetherthermo.contracts import DomainError
+    start=time.monotonic()
+    def cancel():
+        if time.monotonic()-start>.25:raise DomainError("cancelled","CANCELLED")
+    with pytest.raises(DomainError,match="cancelled"):
+        _capture_cancel([sys.executable,"-c","import time;time.sleep(60)"],cancel,10)
+    assert time.monotonic()-start<5
+
+def test_video_refuses_overwrite(tmp_path):
+    import pytest
+    from aetherthermo.contracts import DomainError
+    import shutil
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):pytest.skip("video tools unavailable")
+    p=tmp_path/"prior.mp4";p.write_bytes(b"prior")
+    with pytest.raises(DomainError,match="destination exists"):
+        video(run_experiment(template("otto")),SceneSpec(width=640,height=360),p)
+    assert p.read_bytes()==b"prior"

@@ -29,6 +29,7 @@ function selectTemplate(){
 async function save(){
   const pid=$('pid').value;const exp=draft();
   const data=pid===projectId&&revision>=0?await api('projects/'+encodeURIComponent(pid),'PUT',{expected_revision:revision,experiment:exp}):await api('projects','POST',{id:pid,experiment:exp});
+  if(projectId!==pid){clearView();history=[];$('history').replaceChildren();$('compare-run').replaceChildren();}
   revision=data.revision;projectId=pid;$('revision').textContent='Saved revision '+revision;return data;
 }
 async function poll(jid){
