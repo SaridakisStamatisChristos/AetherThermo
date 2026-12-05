@@ -194,3 +194,8 @@ def test_if97_backward_consistent_forward_regression():
     f=state(W,p=1e5,Q=0.);g=state(W,p=1e5,Q=1.)
     mid=state(W,p=1e5,h=(f["h"]+g["h"])/2)
     assert mid["Q"]==pytest.approx(.5,abs=1e-9)
+
+
+def test_adiabatic_entropy_balance():
+    assert closed_balance(0,0,0,2)["entropy_generation"]==2
+    assert closed_balance(0,0,0,-2)["entropy_status"]=="SECOND_LAW_VIOLATION"

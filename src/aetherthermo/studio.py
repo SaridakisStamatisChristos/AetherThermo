@@ -57,10 +57,11 @@ class JobManager:
     def monitor(self,jid):
         with self.lock:j=self.jobs[jid]
         p=j["process"]
-        wait([p.sentinel],timeout=self.timeout)
+        ready=wait([p.sentinel],timeout=self.timeout)
         with self.lock:
             if j["state"]=="running":
-                if p.is_alive():
+                if ready:p.join(timeout=2)
+                if not ready or p.is_alive():
                     self.stop(j);j["state"]="failed";j["message"]="deadline exceeded"
                 elif p.exitcode==0 and j["stage"].is_file():
                     try:

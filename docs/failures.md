@@ -5,3 +5,5 @@
 - F-002: At 055b666dcf10829efd63af615ce98e4f4b37d8ad, [run 47522508975](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47522508975) 61 passed, 3 failed. IF97's saturation ambiguity uses relative pressure margin (3.3e-3 percent), not relative temperature. Repair searches a valid endpoint on the correct side with bounded expansion; no state perturbation, no tolerance relaxation. Re-run the regression and dependent cycles.
 
 - Scoped runs 47523391418 and 47523518820: new topology test rejected Brayton closure because identical thermodynamic values had distinct input-pair provenance. Preserve exact identity metadata and compare the physical state variables with explicit strict numeric tolerance instead. No original scientific test changed.
+
+- Scoped run 47523698251: 94 numerical/contract/offline tests passed, one actual API run failed. A signaled process sentinel was treated as a completed process before reaping; the worker was wrongly reported as timed out. Join signaled child under the manager lock before checking exit code. Retest original API test unchanged.

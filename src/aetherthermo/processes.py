@@ -6,8 +6,10 @@ from .properties import state
 def closed_balance(delta_u, heat, work, delta_s=None, boundary_T=None):
     energy=residual("Q-W-dU",[heat,-work,-delta_u],"J")
     sg=None
-    if delta_s is not None and boundary_T is not None:
-        sg=number(delta_s,"entropy")-heat/number(boundary_T,"boundary T",positive=True)
+    if delta_s is not None:
+        delta_s=number(delta_s,"entropy")
+        if boundary_T is not None:sg=delta_s-heat/number(boundary_T,"boundary T",positive=True)
+        elif heat==0:sg=delta_s
     return dict(energy=energy,entropy_generation=sg,entropy_status="UNKNOWN_BOUNDARY" if sg is None else ("VALID" if sg>=-1e-8 else "SECOND_LAW_VIOLATION"))
 
 def steady_balance(inlets,outlets,heat=0.,work=0.,boundary_T=None):
