@@ -1,0 +1,63 @@
+[
+  {
+    "source": "https://github.com/CoolProp/CoolProp/blob/v7.1.0/LICENSE",
+    "path": "third-party/coolprop/CoolProp-7.1.0-MIT.txt",
+    "git_blob": "2bcd1175645f85feec6ebdb20beb569c9f5a58c3"
+  },
+  {
+    "source": "https://github.com/CoolProp/CoolProp/blob/v7.1.0/externals/miniz-3.0.2/LICENSE",
+    "path": "third-party/coolprop/miniz-3.0.2.txt",
+    "git_blob": "b6ff45a30fb56f0bbd9e398f4997b2d491e25ad3"
+  },
+  {
+    "source": "https://github.com/CoolProp/CoolProp/blob/v7.1.0/externals/incbin/UNLICENSE",
+    "path": "third-party/coolprop/incbin.txt",
+    "git_blob": "68a49daad8ff7e35068f2b7a97d643aab440eaec"
+  },
+  {
+    "source": "https://github.com/CoolProp/IF97/blob/3ddd548f87f55db921a490ae4facb36162497009/LICENSE",
+    "path": "third-party/coolprop/IF97.txt",
+    "git_blob": "a106c4a57f1f9a11ec0097984fa84c3dce0c5241"
+  },
+  {
+    "source": "https://github.com/fmtlib/fmt/blob/9cf9f38eded63e5e0fb95cd536ba51be601d7fa2/LICENSE",
+    "path": "third-party/coolprop/fmt.txt",
+    "git_blob": "1cd1ef92696b65b2ecb0e560e622f0a0e869dcf3"
+  },
+  {
+    "source": "https://github.com/pybind/pybind11/blob/76b7f53649580b66b559752de6a39d98477ff1da/LICENSE",
+    "path": "third-party/coolprop/pybind11.txt",
+    "git_blob": "e466b0dfda14f3a7c8ece512937eb99c8b7b6d68"
+  },
+  {
+    "source": "https://github.com/Tencent/rapidjson/blob/24b5e7a8b27f42fa16b96fc70aade9106cf7102f/license.txt",
+    "path": "third-party/coolprop/rapidjson.txt",
+    "git_blob": "7ccc161c84b243687498a0dae5043c1da6173ac4"
+  },
+  {
+    "source": "https://github.com/catchorg/Catch2/blob/914aeecfe23b1e16af6ea675a4fb5dbd5a5b8d0a/LICENSE.txt",
+    "path": "third-party/coolprop/Catch2.txt",
+    "git_blob": "36b7cd93cdfbac762f5be4c6ce276df2ea6305c2"
+  },
+  {
+    "source": "https://github.com/msgpack/msgpack-c/blob/919908742b4fdbc575e77fe1a8657e70c9573c44/COPYING",
+    "path": "third-party/coolprop/msgpack.txt",
+    "git_blob": "61e4accd3f08115d45e4c7f5973ef57093e419b2"
+  },
+  {
+    "source": "https://github.com/CoolProp/REFPROP-headers/blob/b4faab1b73911c32c4b69c526c7e92f74edb67de/LICENSE",
+    "path": "third-party/coolprop/REFPROP-headers.txt",
+    "git_blob": "d7e0e57ac00cb2090bc47916bd51c6e1932b6f96"
+  },
+  {
+    "source": "https://github.com/usnistgov/multicomplex/tree/39bf9ca52c7882ff0788bb9087c7548ebd8fba4c",
+    "unavailable": true,
+    "note": "Pinned README declares MIT and describes US Government copyright status / foreign rights reserved. Referenced standalone LICENSE not present in the pinned tree. Do not infer full redistribution clearance.",
+    "declaration_source": "https://github.com/usnistgov/multicomplex/blob/39bf9ca52c7882ff0788bb9087c7548ebd8fba4c/README.md#license"
+  },
+  {
+    "source": "https://gitlab.com/libeigen/eigen/-/tree/68f4e58cfacc686583d16cff90361f0b43bc2c1b",
+    "unavailable": true,
+    "note": "GitLab submodule source notice review remains"
+  }
+]

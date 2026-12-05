@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-label="AetherThermo architecture">
+<rect width="1200" height="350" rx="20" fill="#101a25"/><g font-family="system-ui,sans-serif" fill="#eef5fb">
+<text x="35" y="45" font-size="25" font-weight="700">One numerical authority. Three interfaces.</text>
+<g fill="#203849" stroke="#4d768a"><rect x="35" y="70" width="350" height="62" rx="12"/><rect x="425" y="70" width="350" height="62" rx="12"/><rect x="815" y="70" width="350" height="62" rx="12"/></g>
+<g font-size="18" text-anchor="middle"><text x="210" y="106">Python SDK</text><text x="600" y="106">Browser workstation</text><text x="990" y="106">Command line</text></g>
+<path d="M210 132V149H990V132 M600 132V168" stroke="#73c9dc" stroke-width="2" fill="none"/>
+<rect x="35" y="169" width="1130" height="55" rx="12" fill="#174858" stroke="#67d1e5"/><text x="600" y="202" font-size="18" text-anchor="middle">Validated SI contracts · immutable inputs · diagnostics · reproducible run hashes</text>
+<path d="M600 224V242H210V259 M600 242H990V259 M600 242V259" stroke="#73c9dc" stroke-width="2" fill="none"/>
+<g fill="#203849" stroke="#4d768a"><rect x="35" y="259" width="350" height="65" rx="12"/><rect x="425" y="259" width="350" height="65" rx="12"/><rect x="815" y="259" width="350" height="65" rx="12"/></g>
+<g font-size="16" text-anchor="middle"><text x="210" y="283">Properties and cycles</text><text x="210" y="306" fill="#91d9e8" font-size="13">CoolProp HEOS / IF97 · ideal gas</text><text x="600" y="283">Heat transfer</text><text x="600" y="306" fill="#91d9e8" font-size="13">NumPy · SciPy · conservative FV</text><text x="990" y="283">Scientific publishing</text><text x="990" y="306" fill="#91d9e8" font-size="13">Matplotlib · CSV · NPZ · FFmpeg</text></g></g></svg>

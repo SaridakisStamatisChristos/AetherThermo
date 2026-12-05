@@ -1,0 +1,1638 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AetherThermo project 1.0",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "experiment": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "AetherThermo experiment 1.0",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "state",
+            "sweep",
+            "saturation",
+            "closed_process",
+            "steady_component",
+            "otto",
+            "brayton",
+            "rankine",
+            "refrigeration",
+            "resistance",
+            "lumped",
+            "slab",
+            "exchanger"
+          ]
+        },
+        "parameters": {
+          "type": "object"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 1
+        },
+        "schema_version": {
+          "const": "1.0"
+        },
+        "display": {
+          "type": "object",
+          "maxProperties": 30,
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "properties": {
+            "original_state_quantities": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "T",
+                  "p",
+                  "v",
+                  "rho",
+                  "h",
+                  "s",
+                  "Q"
+                ]
+              },
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "locator": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "version": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "rights": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "access_date": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "notes": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "locator",
+              "rights"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "kind",
+        "parameters"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "state"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "pair": {
+                    "type": "object",
+                    "properties": {
+                      "T": {
+                        "type": "number"
+                      },
+                      "p": {
+                        "type": "number"
+                      },
+                      "v": {
+                        "type": "number"
+                      },
+                      "rho": {
+                        "type": "number"
+                      },
+                      "h": {
+                        "type": "number"
+                      },
+                      "s": {
+                        "type": "number"
+                      },
+                      "Q": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "minProperties": 2,
+                    "maxProperties": 2
+                  },
+                  "fluid": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "enum": [
+                              "Air",
+                              "Water",
+                              "CO2",
+                              "Nitrogen",
+                              "R134a"
+                            ]
+                          },
+                          "backend": {
+                            "enum": [
+                              "ideal",
+                              "IF97",
+                              "HEOS"
+                            ]
+                          },
+                          "R": {
+                            "type": "number"
+                          },
+                          "cp": {
+                            "type": "number"
+                          },
+                          "T0": {
+                            "type": "number"
+                          },
+                          "p0": {
+                            "type": "number"
+                          },
+                          "u0": {
+                            "type": "number"
+                          },
+                          "h0": {
+                            "type": "number"
+                          },
+                          "s0": {
+                            "type": "number"
+                          },
+                          "reference_id": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "pair"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "sweep"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "fixed": {
+                    "type": "object",
+                    "properties": {
+                      "T": {
+                        "type": "number"
+                      },
+                      "p": {
+                        "type": "number"
+                      },
+                      "v": {
+                        "type": "number"
+                      },
+                      "rho": {
+                        "type": "number"
+                      },
+                      "h": {
+                        "type": "number"
+                      },
+                      "s": {
+                        "type": "number"
+                      },
+                      "Q": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "minProperties": 1,
+                    "maxProperties": 1
+                  },
+                  "axis": {
+                    "enum": [
+                      "T",
+                      "p",
+                      "v",
+                      "rho",
+                      "h",
+                      "s",
+                      "Q"
+                    ]
+                  },
+                  "values": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 10001
+                  },
+                  "fluid": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "enum": [
+                              "Air",
+                              "Water",
+                              "CO2",
+                              "Nitrogen",
+                              "R134a"
+                            ]
+                          },
+                          "backend": {
+                            "enum": [
+                              "ideal",
+                              "IF97",
+                              "HEOS"
+                            ]
+                          },
+                          "R": {
+                            "type": "number"
+                          },
+                          "cp": {
+                            "type": "number"
+                          },
+                          "T0": {
+                            "type": "number"
+                          },
+                          "p0": {
+                            "type": "number"
+                          },
+                          "u0": {
+                            "type": "number"
+                          },
+                          "h0": {
+                            "type": "number"
+                          },
+                          "s0": {
+                            "type": "number"
+                          },
+                          "reference_id": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "chunk_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10001
+                  },
+                  "timeout_s": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 600
+                  }
+                },
+                "required": [
+                  "fixed",
+                  "axis",
+                  "values"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "saturation"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "T_K": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 10001
+                  },
+                  "fluid": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "enum": [
+                          "Air",
+                          "Water",
+                          "CO2",
+                          "Nitrogen",
+                          "R134a"
+                        ]
+                      },
+                      "backend": {
+                        "enum": [
+                          "ideal",
+                          "IF97",
+                          "HEOS"
+                        ]
+                      },
+                      "R": {
+                        "type": "number"
+                      },
+                      "cp": {
+                        "type": "number"
+                      },
+                      "T0": {
+                        "type": "number"
+                      },
+                      "p0": {
+                        "type": "number"
+                      },
+                      "u0": {
+                        "type": "number"
+                      },
+                      "h0": {
+                        "type": "number"
+                      },
+                      "s0": {
+                        "type": "number"
+                      },
+                      "reference_id": {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "T_K",
+                  "fluid"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "closed_process"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "T": {
+                    "type": "number"
+                  },
+                  "p": {
+                    "type": "number"
+                  },
+                  "ratio": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "enum": [
+                      "isothermal",
+                      "isochoric",
+                      "isobaric",
+                      "adiabatic",
+                      "polytropic"
+                    ]
+                  },
+                  "n": {
+                    "type": "number"
+                  },
+                  "mass": {
+                    "type": "number"
+                  },
+                  "T2": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fluid": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "enum": [
+                              "Air",
+                              "Water",
+                              "CO2",
+                              "Nitrogen",
+                              "R134a"
+                            ]
+                          },
+                          "backend": {
+                            "enum": [
+                              "ideal",
+                              "IF97",
+                              "HEOS"
+                            ]
+                          },
+                          "R": {
+                            "type": "number"
+                          },
+                          "cp": {
+                            "type": "number"
+                          },
+                          "T0": {
+                            "type": "number"
+                          },
+                          "p0": {
+                            "type": "number"
+                          },
+                          "u0": {
+                            "type": "number"
+                          },
+                          "h0": {
+                            "type": "number"
+                          },
+                          "s0": {
+                            "type": "number"
+                          },
+                          "reference_id": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "T",
+                  "p"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "steady_component"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "pair": {
+                    "type": "object",
+                    "properties": {
+                      "T": {
+                        "type": "number"
+                      },
+                      "p": {
+                        "type": "number"
+                      },
+                      "v": {
+                        "type": "number"
+                      },
+                      "rho": {
+                        "type": "number"
+                      },
+                      "h": {
+                        "type": "number"
+                      },
+                      "s": {
+                        "type": "number"
+                      },
+                      "Q": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false,
+                    "minProperties": 2,
+                    "maxProperties": 2
+                  },
+                  "p_out": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "enum": [
+                      "turbine",
+                      "compressor",
+                      "pump",
+                      "heater",
+                      "cooler",
+                      "throttle"
+                    ]
+                  },
+                  "eta": {
+                    "type": "number"
+                  },
+                  "T_out": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "Q_out": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "h_out": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "mass_flow": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "boundary_T": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "fluid": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "enum": [
+                              "Air",
+                              "Water",
+                              "CO2",
+                              "Nitrogen",
+                              "R134a"
+                            ]
+                          },
+                          "backend": {
+                            "enum": [
+                              "ideal",
+                              "IF97",
+                              "HEOS"
+                            ]
+                          },
+                          "R": {
+                            "type": "number"
+                          },
+                          "cp": {
+                            "type": "number"
+                          },
+                          "T0": {
+                            "type": "number"
+                          },
+                          "p0": {
+                            "type": "number"
+                          },
+                          "u0": {
+                            "type": "number"
+                          },
+                          "h0": {
+                            "type": "number"
+                          },
+                          "s0": {
+                            "type": "number"
+                          },
+                          "reference_id": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "pump_model": {
+                    "enum": [
+                      "exact",
+                      "incompressible"
+                    ]
+                  }
+                },
+                "required": [
+                  "pair",
+                  "p_out",
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "otto"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "T1": {
+                    "type": "number"
+                  },
+                  "p1": {
+                    "type": "number"
+                  },
+                  "compression_ratio": {
+                    "type": "number"
+                  },
+                  "T3": {
+                    "type": "number"
+                  },
+                  "fluid": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "enum": [
+                              "Air",
+                              "Water",
+                              "CO2",
+                              "Nitrogen",
+                              "R134a"
+                            ]
+                          },
+                          "backend": {
+                            "enum": [
+                              "ideal",
+                              "IF97",
+                              "HEOS"
+                            ]
+                          },
+                          "R": {
+                            "type": "number"
+                          },
+                          "cp": {
+                            "type": "number"
+                          },
+                          "T0": {
+                            "type": "number"
+                          },
+                          "p0": {
+                            "type": "number"
+                          },
+                          "u0": {
+                            "type": "number"
+                          },
+                          "h0": {
+                            "type": "number"
+                          },
+                          "s0": {
+                            "type": "number"
+                          },
+                          "reference_id": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "brayton"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "T1": {
+                    "type": "number"
+                  },
+                  "p1": {
+                    "type": "number"
+                  },
+                  "pressure_ratio": {
+                    "type": "number"
+                  },
+                  "T3": {
+                    "type": "number"
+                  },
+                  "eta_c": {
+                    "type": "number"
+                  },
+                  "eta_t": {
+                    "type": "number"
+                  },
+                  "fluid": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "enum": [
+                              "Air",
+                              "Water",
+                              "CO2",
+                              "Nitrogen",
+                              "R134a"
+                            ]
+                          },
+                          "backend": {
+                            "enum": [
+                              "ideal",
+                              "IF97",
+                              "HEOS"
+                            ]
+                          },
+                          "R": {
+                            "type": "number"
+                          },
+                          "cp": {
+                            "type": "number"
+                          },
+                          "T0": {
+                            "type": "number"
+                          },
+                          "p0": {
+                            "type": "number"
+                          },
+                          "u0": {
+                            "type": "number"
+                          },
+                          "h0": {
+                            "type": "number"
+                          },
+                          "s0": {
+                            "type": "number"
+                          },
+                          "reference_id": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": [],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "mass_flow": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "rankine"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "p_low": {
+                    "type": "number"
+                  },
+                  "p_high": {
+                    "type": "number"
+                  },
+                  "T_high": {
+                    "type": "number"
+                  },
+                  "eta_p": {
+                    "type": "number"
+                  },
+                  "eta_t": {
+                    "type": "number"
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "mass_flow": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "refrigeration"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "T_evap": {
+                    "type": "number"
+                  },
+                  "T_cond": {
+                    "type": "number"
+                  },
+                  "eta_c": {
+                    "type": "number"
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "mass_flow": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "resistance"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "T_left": {
+                    "type": "number"
+                  },
+                  "T_right": {
+                    "type": "number"
+                  },
+                  "layers": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "L": {
+                              "type": "number"
+                            },
+                            "k": {
+                              "type": "number"
+                            },
+                            "contact": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "L",
+                            "k"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ri": {
+                              "type": "number"
+                            },
+                            "ro": {
+                              "type": "number"
+                            },
+                            "k": {
+                              "type": "number"
+                            },
+                            "contact": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "ri",
+                            "ro",
+                            "k"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 1000
+                  },
+                  "area": {
+                    "type": "number"
+                  },
+                  "geometry": {
+                    "enum": [
+                      "plane",
+                      "cylinder"
+                    ]
+                  },
+                  "length": {
+                    "type": "number"
+                  },
+                  "h_left": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "h_right": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "T_left",
+                  "T_right",
+                  "layers"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "lumped"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "m": {
+                    "type": "number"
+                  },
+                  "cp": {
+                    "type": "number"
+                  },
+                  "h": {
+                    "type": "number"
+                  },
+                  "A": {
+                    "type": "number"
+                  },
+                  "T0": {
+                    "type": "number"
+                  },
+                  "T_inf": {
+                    "type": "number"
+                  },
+                  "times": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 10001
+                  },
+                  "Qgen": {
+                    "type": "number"
+                  },
+                  "Lc": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "k": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "acknowledge_biot": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "m",
+                  "cp",
+                  "h",
+                  "A",
+                  "T0",
+                  "T_inf",
+                  "times"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "slab"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "L": {
+                    "type": "number"
+                  },
+                  "A": {
+                    "type": "number"
+                  },
+                  "N": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  "k": {
+                    "type": "number"
+                  },
+                  "rho": {
+                    "type": "number"
+                  },
+                  "cp": {
+                    "type": "number"
+                  },
+                  "initial": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        },
+                        "minItems": 1,
+                        "maxItems": 2000
+                      }
+                    ]
+                  },
+                  "left": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "adiabatic"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "dirichlet"
+                          },
+                          "T": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "T"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "neumann"
+                          },
+                          "flux": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "flux"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "robin"
+                          },
+                          "h": {
+                            "type": "number"
+                          },
+                          "T": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "h",
+                          "T"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "right": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "adiabatic"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "dirichlet"
+                          },
+                          "T": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "T"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "neumann"
+                          },
+                          "flux": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "flux"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "const": "robin"
+                          },
+                          "h": {
+                            "type": "number"
+                          },
+                          "T": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "h",
+                          "T"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "dt": {
+                    "type": "number"
+                  },
+                  "times": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 1,
+                    "maxItems": 2000
+                  },
+                  "method": {
+                    "enum": [
+                      "forward",
+                      "backward"
+                    ]
+                  },
+                  "source": {
+                    "type": "number"
+                  },
+                  "auto": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "L",
+                  "A",
+                  "N",
+                  "k",
+                  "rho",
+                  "cp",
+                  "initial",
+                  "left",
+                  "right",
+                  "dt",
+                  "times"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "exchanger"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "C_h": {
+                    "type": "number"
+                  },
+                  "C_c": {
+                    "type": "number"
+                  },
+                  "UA": {
+                    "type": "number"
+                  },
+                  "T_h": {
+                    "type": "number"
+                  },
+                  "T_c": {
+                    "type": "number"
+                  },
+                  "configuration": {
+                    "enum": [
+                      "counterflow",
+                      "parallel"
+                    ]
+                  }
+                },
+                "required": [
+                  "C_h",
+                  "C_c",
+                  "UA",
+                  "T_h",
+                  "T_c"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "revision",
+    "experiment"
+  ],
+  "additionalProperties": false
+}
