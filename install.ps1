@@ -1,4 +1,6 @@
+param([string]$Wheelhouse)
 $ErrorActionPreference = 'Stop'
+if ($Wheelhouse) { $env:AETHER_WHEELHOUSE = (Resolve-Path -LiteralPath $Wheelhouse).Path }
 Set-Location $PSScriptRoot
 $python = if ($env:PYTHON) { $env:PYTHON } else { 'python' }
 & $python -c "import sys; assert sys.version_info[:2] in ((3,11),(3,12)), 'Python 3.11 or 3.12 required'"

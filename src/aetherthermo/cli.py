@@ -44,12 +44,13 @@ def main(argv=None):
         if a.cmd=="validate":emit({"valid":True,"experiment":load_project(a.project).to_dict()});return 0
         if a.cmd=="state":
             backend,name=a.fluid.split("::")
-            pair={}
+            from .units import parse_state_quantity
+            pair={};display={}
             for item in a.pair.split(","):
                 k,v=item.split("=")
                 if k in pair:raise DomainError("duplicate property")
-                pair[k]=float(v)
-            e=Experiment("state",{"fluid":{"id":name,"backend":backend,"reference_id":"air-demo-300K" if backend=="ideal" else "provider-default"},"pair":pair})
+                pair[k],display[k]=parse_state_quantity(k,v)
+            e=Experiment("state",{"fluid":{"id":name,"backend":backend,"reference_id":"air-demo-300K" if backend=="ideal" else "provider-default"},"pair":pair},display={"original_state_quantities":display})
             result=run_experiment(e)
         elif a.cmd=="run":
             result=run_experiment(load_project(a.project))

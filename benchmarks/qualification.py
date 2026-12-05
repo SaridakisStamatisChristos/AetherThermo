@@ -19,10 +19,11 @@ def cpu():
     return platform.processor() or platform.machine()
 
 def measure(fn,n,budget):
+    fn()
     samples=[]
     for _ in range(n):
         t=time.perf_counter();fn();samples.append(time.perf_counter()-t)
-    m=statistics.median(samples);out={"seconds":samples,"median":m,"target_seconds":budget,"target_met":m<=budget}
+    m=statistics.median(samples);out={"seconds":samples,"median":m,"target_seconds":budget,"target_met":m<=budget,"IQR":statistics.quantiles(samples,n=4,method="inclusive")[2]-statistics.quantiles(samples,n=4,method="inclusive")[0]}
     if m>budget:
         p=cProfile.Profile();p.runcall(fn);s=io.StringIO();pstats.Stats(p,stream=s).sort_stats("cumulative").print_stats(12);out["profile"]=s.getvalue()
     return out
@@ -58,5 +59,15 @@ def main():
             render_scene(result,SceneSpec(width=1920,height=1080),path)
             assert path.stat().st_size>1000
         w["png_1920x1080"]=measure(png,7,3.)
+    if "--video" in sys.argv:
+        from aetherthermo.render import video
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"qualification.mp4"
+            def movie():
+                path.unlink(missing_ok=True)
+                path.with_suffix(".manifest.json").unlink(missing_ok=True)
+                info=video(result,SceneSpec(width=1280,height=720),path,30,10)
+                assert info["frame_count"]==300
+            w["video_300_frames_1280x720"]=measure(movie,3,180.)
     print(json.dumps(report,indent=2))
 if __name__=="__main__":main()

@@ -69,3 +69,15 @@ def to_specific(value,mass):
     if not isinstance(value,Quantity) or value.unit not in ("J","J/K"):raise DomainError("expected extensive energy or entropy")
     m=in_units(mass,"kg")
     return Quantity(value.value/number(m,"mass kg",positive=True),"J/kg" if value.unit=="J" else "J/(kg K)")
+
+STATE_UNITS={"T":"K","p":"Pa","v":"m3/kg","rho":"kg/m3","h":"J/kg","s":"J/(kg K)","Q":"1"}
+UNITS["1"]=("dimensionless",1,0)
+
+def parse_state_quantity(key, text):
+    """Parse bare SI or explicit unit suffix; retain the original value/unit."""
+    import re
+    if key not in STATE_UNITS:raise DomainError("unknown state property")
+    match=re.fullmatch(r"\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(.*?)\s*",text)
+    if not match:raise DomainError("invalid quantity syntax")
+    original=Quantity(float(match[1]),match[2] or STATE_UNITS[key])
+    return original.to(STATE_UNITS[key]).value,original.to_dict()

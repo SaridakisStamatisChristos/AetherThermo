@@ -139,3 +139,32 @@ def test_invalid_example_gallery():
         try:r=run_experiment(Experiment.from_dict(value))
         except DomainError:continue
         assert not r["qualified"],name
+
+def test_D5_published_steam_and_refrigeration():
+    # Borgnakke/Sonntag, Fundamentals of Thermodynamics 7e, Example 11.2;
+    # Cengel/Boles 5e Example 11-1. Compare datum-independent work and COP.
+    from aetherthermo.cycles import rankine,refrigeration
+    from CoolProp.CoolProp import PropsSI
+    a=rankine(p_low=10000.,p_high=4000000.,T_high=673.15,eta_p=1.,eta_t=1.)
+    assert a["efficiency"]==pytest.approx(.353,abs=.002)
+    assert a["net_work"]==pytest.approx(1065500,rel=.005)
+    te=PropsSI("T","P",140000.,"Q",1.,"HEOS::R134a")
+    tc=PropsSI("T","P",800000.,"Q",0.,"HEOS::R134a")
+    b=refrigeration(te,tc,eta_c=1.,mass_flow=.05)
+    assert b["COP"]==pytest.approx(3.97,rel=.02)
+    assert b["rates"]["heat_in_W"]==pytest.approx(7180,rel=.02)
+    assert -b["rates"]["net_work_W"]==pytest.approx(1810,rel=.02)
+
+def test_A2_display_original_roundtrip(tmp_path):
+    from aetherthermo.units import parse_state_quantity
+    from aetherthermo.sdk import Experiment
+    from aetherthermo.storage import save_project
+    t,td=parse_state_quantity("T","32 degF")
+    p,pd=parse_state_quantity("p","2 bar")
+    assert t==pytest.approx(273.15) and p==200000
+    e=Experiment("state",{"pair":{"T":t,"p":p}},display={"original_state_quantities":{"T":td,"p":pd}})
+    save_project(tmp_path/"display",e)
+    assert load_project(tmp_path/"display").to_dict()==e.to_dict()
+    assert parse_state_quantity("T","0 degC")[0]==pytest.approx(273.15)
+    for x in ("2 bar_g","2 gauge","NaN","-1 Pa"):
+        with pytest.raises(DomainError):parse_state_quantity("p",x)

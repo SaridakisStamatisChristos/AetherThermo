@@ -9,3 +9,8 @@ Reference checks exercise the installed production adapter, not values generated
 * Ideal, heat-transfer and finite-volume references: analytic work integrals, independent SciPy quadrature/ODE/matrix exponential and spatial/temporal convergence in the test suite.
 
 Accessed 2026-12-05. These checks cover selected stable points only and are not an EOS validation over the entire phase diagram.
+
+## Published engineering cycle checks
+
+* Borgnakke and Sonntag, *Fundamentals of Thermodynamics*, 7th ed., Example 11.2 (4 MPa, 400 °C, 10 kPa ideal Rankine); compare thermal efficiency 35.3% and specific work 1065.5 kJ/kg. See https://www.arma.org.au/wp-content/uploads/2017/03/Fundamentals-of-thermodynamics.pdf#page=451 . Absolute efficiency tolerance 0.002 and work relative tolerance 0.5% cover table rounding and the textbook's liquid-pump approximation.
+* Çengel and Boles, *Thermodynamics: An Engineering Approach*, 5th ed., Example 11-1 (R134a, 0.14/0.8 MPa, isentropic compression, 0.05 kg/s): COP 3.97, cooling 7.18 kW, compression 1.81 kW. See https://people.utm.my/mizanur/wp-content/blogs.dir/929/files/2018/04/Example-11-refrigeration.pdf . Convert specified pressures to saturation temperatures using the explicit HEOS provider; compare datum-independent duties and COP at 2% relative tolerance for tabulation and EOS differences. No textbook pages or expressive material redistributed.

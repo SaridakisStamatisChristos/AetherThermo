@@ -92,9 +92,8 @@ def arrays_from_result(result):
                 else:add(n,v[n])
     if kind=="exchanger" and "profile" in v:
         for n in ("coordinate","hot_K","cold_K"):add("profile_"+n,v["profile"][n],"1" if n=="coordinate" else "K")
-    if not out and v:
-        for n,x in v.items():
-            if type(x) in (float,int) and n in UNITS:add(n,[x],UNITS[n])
+    for n,x in v.items():
+        if n not in out and type(x) in (float,int) and n in UNITS:add(n,[x],UNITS[n])
     return out
 
 def csv_from_arrays(arrays):
@@ -169,8 +168,10 @@ def verify_result(root):
     for name,record in media.items():
         if record.get("sha256")!=m["files"][name] or record.get("result_sha256")!=digest(result) or record.get("scene_sha256")!=digest(record.get("scene")):raise DomainError("media provenance mismatch")
         validate("scene",record["scene"])
+    expected=arrays_from_result(result)
+    if bool(expected)!=("arrays.npz" in names) or set(m["arrays"])!=set(expected):raise DomainError("required array inventory missing or unexpected")
     if "arrays.npz" in names:
-        found=decode_arrays(contained(root,"arrays.npz"));expected=arrays_from_result(result)
+        found=decode_arrays(contained(root,"arrays.npz"))
         if set(found)!=set(expected):raise DomainError("array inventory differs")
         for n,(a,mask) in found.items():
             v,mk,unit=expected[n]

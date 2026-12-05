@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ $# -gt 0 ]]; then
+  if [[ $# -ne 2 || "$1" != "--wheelhouse" ]]; then echo "Usage: install.sh [--wheelhouse PATH]" >&2; exit 2; fi
+  AETHER_WHEELHOUSE="$(cd "$2" && pwd)"; export AETHER_WHEELHOUSE
+fi
 cd "$(dirname "$0")"
 python_bin="${PYTHON:-python3}"
 "$python_bin" -c 'import sys; assert sys.version_info[:2] in ((3,11),(3,12)), "Python 3.11 or 3.12 required"'
