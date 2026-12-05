@@ -68,6 +68,17 @@ def test_real_browser(tmp_path):
                 expect(page.locator("#sample-label")).not_to_have_text("t = 0 s")
                 expect(page.locator("#figure")).to_be_visible(timeout=60000)
                 page.screenshot(path=str(out/"slab-1920.png"))
+                # Run every editable successful example in the actual workstation.
+                for name in TEMPLATES:
+                    if name in ("otto","slab-insulated"):continue
+                    page.locator("#template").select_option(name)
+                    page.locator("#load").click()
+                    previous=page.locator("#history option").count()
+                    page.locator("#run").click()
+                    expect(page.locator("#history option")).to_have_count(previous+1,timeout=60000)
+                    expect(page.locator("#run")).to_be_enabled(timeout=60000)
+                    result=json.loads(page.locator("#result").inner_text())
+                    assert result["qualified"],(name,result["status"],result["diagnostics"])
                 assert not external,external
                 browser.close()
         finally:

@@ -1,221 +1,282 @@
 {
   "schema_version": "1.0",
-  "release": "UNVERIFIED",
+  "release": "PARTIAL_NOT_QUALIFIED",
   "gates": [
     {
       "id": "A1",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Kernel/studio split and pinned direct dependencies; transitive license review and platform evidence outstanding."
     },
     {
       "id": "A2",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Conversions, gauge pressure, mass-to-molar and input rejection tested; full typed array/display and offset roundtrip coverage requires audit."
     },
     {
       "id": "A3",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Versioned schemas and invalid/roundtrip tests; formal complete schema and property validity review outstanding."
     },
     {
       "id": "A4",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Installed CLI and real-fluid doctor exercised in scoped CI; standalone minimal kernel and cross-platform evidence pending."
     },
     {
       "id": "A5",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "CAS, interruption preservation, archive validation, masked binary64 roundtrip; comprehensive crash recovery and migration evidence pending."
     },
     {
       "id": "B1",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Analytic state tests and seeded property tests; explicit scope/reference model documented. Acceptance trace audit pending."
     },
     {
       "id": "B2",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Four HEOS fluids and 20 forward/backward pairs per fluid tested; independent licensed external reference data not yet qualified."
     },
     {
       "id": "B3",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "12 IAPWS published forward points, backward flash regression and near-saturation checks; official region feature provenance review pending."
     },
     {
       "id": "B4",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Real-fluid lever rule, Clapeyron, quality/void distinction, boundary rejection and masks tested; final qualification pending."
     },
     {
       "id": "B5",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Bounded sweep masks and CSV/NPZ/JSON interchange; full chunking/CLI partial-policy coverage pending."
     },
     {
       "id": "C1",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Signed closed and steady conservation and entropy tests; optional KE/PE, typed unit enforcement and all fixture mapping outstanding."
     },
     {
       "id": "C2",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Five analytic paths, quadrature and near-isothermal regression; complete extensive/per-mass contract review outstanding."
     },
     {
       "id": "C3",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Turbine, compressor, pump, phase checks and isentropic intermediate; incompressible educational pump and full device-fixture audit outstanding."
     },
     {
       "id": "C4",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Heater/cooler p,T/p,Q/p,h and throttle; rate and entropy fields. Full acceptance fixture audit outstanding."
     },
     {
       "id": "C5",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Cycle topology, stable state/leg IDs and independent first-law verification; reservoir-qualified performance and optional rate schema audit outstanding."
     },
     {
       "id": "D1",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Series plane/cylinder, insulation and signed rate tests; complete independent fixture and layer/film review outstanding."
     },
     {
       "id": "D2",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Analytic transient, small-G stable evaluation and independent ODE test; all Biot/energy fixtures still require trace."
     },
     {
       "id": "D3",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Conservative explicit/BE slab, boundary tests and convergence verified; full resource/flux fixture audit outstanding."
     },
     {
       "id": "D4",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Parallel/counterflow, balanced duties, LMTD and crossover; full limiting behavior and acceptance audit outstanding."
     },
     {
       "id": "D5",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "All four initial cycles execute with checks; full component phase, independent real-fluid reference and report acceptance pending."
     },
     {
       "id": "E1",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Local API, nonce/origin/host guards, revision CAS, worker jobs; complete cancellation/timeout and browser offline proof outstanding."
     },
     {
       "id": "E2",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Canonical CPU plots, computed ideal paths, schematic real component links, linked state selection and log p; visual and overlay qualification pending."
     },
     {
       "id": "E3",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Slab heatmap and profile scrubber, wall and exchanger plots; full visual diagnostics and accessibility evidence pending."
     },
     {
       "id": "E4",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "SVG/PNG/CSV/JSON/NPZ/MP4 publishing, FFmpeg frame manifests and cancellation; both 60-frame qualification renders and actual image review pending."
     },
     {
       "id": "E5",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "18 editable models and SDK replay, browser test gallery and revision/history persistence; all perturbations/negative demo workflows pending."
     },
     {
       "id": "F1",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Native launchers and hash-lock wheelhouse generator; native fresh install, rerun, offline and transitive licensing evidence pending."
     },
     {
       "id": "F2",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "CLI/SDK portable masked bundle and neutral consumer envelope; native adapters explicitly unverified; complete exchange semantic and fixture audit outstanding."
     },
     {
       "id": "F3",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Scoped Ubuntu CI green at prior revisions; final Windows/Ubuntu 3.11/3.12 matrix, browser, offline OS and video evidence pending."
     },
     {
       "id": "F4",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "7 raw timed repetitions of all 18 models and replay checks implemented; measured matrix reports, direct baseline and rendering/peak RSS completeness pending."
     },
     {
       "id": "F5",
-      "status": "UNVERIFIED",
-      "candidate_sha": null,
-      "evidence": [],
-      "note": "Require exact-revision acceptance evidence from master handoff; implementation presence does not close gate"
+      "status": "PARTIAL",
+      "candidate_sha": "10f12a09aab6181fd4433c4261c235b246d45bfa",
+      "evidence": [
+        "https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47524013754"
+      ],
+      "note": "Development candidate only. No merge or release authorization inferred. License owner decision and all open acceptance evidence required."
     }
   ],
   "decisions": [
     "Use compact modules rather than proposed nested packages; preserve dependency direction",
     "Development version 0.1.0; license awaiting owner choice",
     "No G–L implementation"
-  ]
+  ],
+  "evidence_note": "The cited scoped run verifies a prior code revision, not this ledger commit or the integrated matrix. A green test suite is not by itself 30/30 gate closure."
 }
