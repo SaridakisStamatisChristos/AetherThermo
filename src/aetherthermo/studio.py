@@ -35,6 +35,16 @@ def child_render(result_path,scene,path,fmt,fps,seconds,cancel):
         export_result(result,path,format=fmt)
     else:render_scene(result,SceneSpec(**scene),path)
 
+def child_refinement(result_path,path,cancel):
+    from .thermal import slab_refinement
+    from .contracts import ACTIVE_CANCEL
+    result=read_json(result_path)
+    token=ACTIVE_CANCEL.set(cancel.is_set)
+    try:values=slab_refinement(result["input"]["parameters"])
+    finally:ACTIVE_CANCEL.reset(token)
+    if not cancel.is_set():
+        atomic_write(path,canonical({"input_sha256":result["input_sha256"],"values":values}))
+
 class JobManager:
     def __init__(self,root,limit=2,timeout=180):
         self.root=Path(root);self.root.mkdir(parents=True,exist_ok=True)
@@ -210,6 +220,14 @@ def create_app(workspace="workspace",port=8772):
         aid=uuid.uuid4().hex+"."+fmt
         final=contained(root,"exports/"+aid)
         jid=jobs.start(child_render,lambda stage:(str(run_path(rid)),scene,str(stage),fmt,d.get("fps",24),d.get("seconds",3)),final,"export")
+        return {"job_id":jid,"artifact_id":aid}
+    @app.post("/api/v1/runs/{rid}/refinement")
+    async def refinement(rid:str,req:Request):
+        d=await body(req);result=run(rid)
+        if d or result["model_id"]!="slab" or not result["qualified"]:raise DomainError("qualified slab run required")
+        aid=uuid.uuid4().hex+".json"
+        final=contained(root,"exports/"+aid)
+        jid=jobs.start(child_refinement,lambda stage:(str(run_path(rid)),str(stage)),final,"refinement")
         return {"job_id":jid,"artifact_id":aid}
     @app.get("/api/v1/artifacts/{aid}")
     def artifact(aid:str):

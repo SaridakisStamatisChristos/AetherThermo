@@ -80,6 +80,9 @@ def test_real_browser(tmp_path):
                 page.locator("#sample").focus();page.keyboard.press("End")
                 expect(page.locator("#sample-label")).not_to_have_text("t = 0 s")
                 expect(page.locator("#figure")).to_be_visible(timeout=60000)
+                page.locator("#refine").click()
+                expect(page.locator("#convergence-plot svg")).to_be_visible(timeout=60000)
+                expect(page.locator("#model-diagnostics")).to_contain_text("Two-grid sensitivity")
                 page.screenshot(path=str(out/"slab-1920.png"))
                 # Run every editable successful example in the actual workstation.
                 for name in TEMPLATES:
@@ -105,6 +108,9 @@ def test_real_browser(tmp_path):
                 invalid=json.loads(page.locator("#result").inner_text())
                 assert invalid["input"]==Experiment.from_dict(fixture).to_dict() and not invalid["qualified"]
                 assert invalid["status"]=="INVALID_INPUT" and "unstable" in invalid["diagnostics"][0]["message"]
+                expect(page.locator("#model-diagnostics")).to_contain_text("unstable")
+                page.locator("#model-diagnostics button").first.click()
+                expect(page.locator("#param-dt")).to_be_focused()
                 assert not external,external
                 browser.close()
         finally:
