@@ -108,7 +108,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python3 -c 'import tomllib; assert tomllib.load(open("pyproject.toml","rb"))["project"]["version"] == "1.0.0"'
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          if [[ "$version" != "1.0.0" ]]; then
+            echo "Not the approved one-time source release version; publication skipped."
+            exit 0
+          fi
           test -f docs/release-v1.0.0.md
           if gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "v1.0.0 already published; do not modify it."
