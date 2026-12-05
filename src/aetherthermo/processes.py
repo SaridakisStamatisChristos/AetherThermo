@@ -46,7 +46,10 @@ def closed_process(fluid,T,p,ratio=1.,kind="isothermal",n=1.,mass=1.,T2=None):
 
 def component(fluid, inlet, p_out, kind, eta=1.,T_out=None):
     p_out=number(p_out,"outlet p",positive=True)
-    compatible(inlet, state(fluid,**inlet["pair"]))
+    verified=state(fluid,**inlet["pair"])
+    compatible(inlet,verified)
+    for key in ("T","p","h","u","s","v","rho"):
+        if not math.isclose(inlet[key],verified[key],rel_tol=1e-9,abs_tol=1e-7):raise DomainError("inlet differs from canonical state")
     h=inlet["h"]; p=inlet["p"]
     if kind in ("turbine","compressor","pump"):
         eta=number(eta,"eta",positive=True)

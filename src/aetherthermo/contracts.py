@@ -100,6 +100,7 @@ class StateRequest:
     def __post_init__(self):
         if len(self.pair)!=2 or self.pair[0][0]==self.pair[1][0]:
             raise DomainError("two independent properties required")
+        object.__setattr__(self,"pair",tuple(tuple(p) for p in self.pair))
         for key,val in self.pair:
             if key not in ("T","p","v","rho","h","s","Q"):
                 raise DomainError("unknown property")

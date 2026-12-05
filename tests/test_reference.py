@@ -179,3 +179,18 @@ def test_exchanger_reference():
 def test_editable_gallery(name):
     result=run_experiment(template(name))
     assert result["qualified"],(name,result["status"],result["diagnostics"])
+
+def test_if97_backward_consistent_forward_regression():
+    # The first scoped run exposed a pump outlet enthalpy/volume inconsistency.
+    target=195345.55883081965
+    a=state(W,p=3e6,h=target)
+    b=state(W,p=3e6,T=a["T"])
+    assert a["h"]==pytest.approx(target,rel=1e-9)
+    assert a["h"]-a["u"]==pytest.approx(a["p"]*a["v"],abs=1e-6,rel=1e-8)
+    for k in ("h","u","s","v"):
+        assert a[k]==pytest.approx(b[k],rel=1e-10)
+    c=state(W,p=3e6,s=a["s"])
+    assert c["T"]==pytest.approx(a["T"],rel=1e-9)
+    f=state(W,p=1e5,Q=0.);g=state(W,p=1e5,Q=1.)
+    mid=state(W,p=1e5,h=(f["h"]+g["h"])/2)
+    assert mid["Q"]==pytest.approx(.5,abs=1e-9)

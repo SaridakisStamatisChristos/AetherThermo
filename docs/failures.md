@@ -1,0 +1,3 @@
+# Failure and repair ledger
+
+- F-001: Scoped CI at c3ea23bbe8f0bcdb1771a30eb3fc0f622c06d027, [run 47522333586](https://github.com/SaridakisStamatisChristos/AetherThermo/actions/runs/47522333586): 61 passed, 2 failed, both Rankine IF97 pump flash. Earliest invalidated phase: property adapter (B3). Backward IF97 correlation returns input enthalpy but forward internal energy/density at approximate temperature, so h-u-pv fails. Repair: bracketed forward EOS inversion with explicit saturation lever-rule pair; preserve tolerance and record original/resolved pair. Add direct regression and forward pair comparison. Reverification pending until observed.

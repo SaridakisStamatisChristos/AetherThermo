@@ -29,6 +29,44 @@ def ideal(fluid, x):
                 s=fluid.s0+cp*(math.log(T)-math.log(fluid.T0))-R*(math.log(p)-math.log(fluid.p0)),
                 cp=cp,cv=cv,gamma=cp/cv,Q=None,phase="ideal_gas_model",backend_version="analytic-v1")
 
+def if97_inverse(x, PropsSI, name):
+    """Refine the IF97 backward pair against forward equations.
+
+    Backward temperature correlations are approximate. Reusing the input h/s
+    with forward u/rho can break the enthalpy identity. Solve a bounded
+    isobaric forward equation instead and return a single consistent pair.
+    """
+    from scipy.optimize import brentq
+    p=x["p"]
+    k="h" if "h" in x else "s"
+    key=OUTPUTS[k]
+    target=x[k]
+    lo=273.15
+    hi=2273.15 if p<=50e6 else 1073.15
+    if not 0<p<=100e6:
+        raise DomainError("outside IF97 pressure domain","OUT_OF_DOMAIN")
+    if PropsSI("ptriple",name)<p<PropsSI("pcrit",name):
+        ts=PropsSI("T","P",p,"Q",0.,name)
+        a=PropsSI(key,"P",p,"Q",0.,name)
+        b=PropsSI(key,"P",p,"Q",1.,name)
+        if a<=target<=b and b>a:
+            return {"p":p,"Q":(target-a)/(b-a)}, "saturation_lever"
+        # CoolProp rejects P,T pairs within its saturation proximity band.
+        # Leave the gap explicitly unresolved, rather than force a phase.
+        offset=max(1e-4,ts*2e-6)
+        if target<a:hi=min(hi,ts-offset)
+        else:lo=max(lo,ts+offset)
+    if lo>=hi:raise DomainError("no admissible IF97 temperature bracket","OUT_OF_DOMAIN")
+    def fun(t):return PropsSI(key,"P",p,"T",t,name)-target
+    fl,fh=fun(lo),fun(hi)
+    if not (math.isfinite(fl) and math.isfinite(fh)) or fl>0 or fh<0:
+        raise DomainError("IF97 target outside admitted single-phase bracket or too close to saturation","OUT_OF_DOMAIN")
+    t=brentq(fun,lo,hi,xtol=1e-9,rtol=1e-13,maxiter=100)
+    err=fun(t)
+    if abs(err)>1e-6+1e-9*abs(target):
+        raise DomainError("IF97 forward inversion residual failed","NUMERICAL_FAILURE")
+    return {"p":p,"T":t}, "bracketed_forward"
+
 def real(fluid,x):
     try:
         import CoolProp
@@ -43,8 +81,12 @@ def real(fluid,x):
         except ValueError as exc:
             if isinstance(exc,DomainError): raise
             raise DomainError("saturation limits unavailable","NUMERICAL_FAILURE") from exc
-    args=[item for k,v in x.items() for item in (INPUTS[k],v)]
+    resolved=x
+    inversion=None
     try:
+        if fluid.backend=="IF97" and "p" in x and ("h" in x or "s" in x):
+            resolved,inversion=if97_inverse(x,PropsSI,name)
+        args=[item for k,v in resolved.items() for item in (INPUTS[k],v)]
         vals={k:float(PropsSI(v,*args,name)) for k,v in OUTPUTS.items() if k not in ("cp","cv")}
         phase=PhaseSI(*args,name)
         if phase in ("unknown","not_imposed","critical_point"):
@@ -59,6 +101,8 @@ def real(fluid,x):
     vals["Q"]=q if math.isfinite(q) and 0<=q<=1 else None
     vals["phase"]=phase
     vals["backend_version"]=CoolProp.__version__
+    vals["resolved_pair"]=resolved
+    vals["inversion"]=inversion
     vals["cp"]=vals["cv"]=None
     if phase!="twophase" and vals["Q"] is None:
         for k in ("cp","cv"):
@@ -80,8 +124,14 @@ def evaluate_state(req: StateRequest, *, policy=None):
         number(v[k],k,positive=k in ("T","p","rho","v"))
     check=residual("h-u-pv",[v["h"],-v["u"],-v["p"]*v["v"]],"J/kg",policy or NumericalPolicy(1e-6 if f.backend!="ideal" else 1e-10,1e-6))
     if not check["passed"]:
-        raise DomainError("enthalpy identity failed","NUMERICAL_FAILURE")
-    return {**v,"fluid":asdict(f),"pair":x,"residuals":[check],"property_status":{k:"UNDEFINED_OR_UNSUPPORTED" if v[k] is None else "VALID" for k in ("Q","cp","cv")}}
+        raise DomainError("enthalpy identity failed: "+str(check["value"]),"NUMERICAL_FAILURE")
+    checks=[check]
+    for key,target in x.items():
+        if key in v and v[key] is not None:
+            c=residual("input "+key,[v[key],-target],{"T":"K","p":"Pa","v":"m3/kg","rho":"kg/m3","h":"J/kg","s":"J/kg K","Q":"1"}[key], policy or NumericalPolicy(1e-6 if f.backend!="ideal" else 1e-10,1e-6))
+            if not c["passed"]:raise DomainError("independent input residual failed: "+key,"NUMERICAL_FAILURE")
+            checks.append(c)
+    return {**v,"fluid":asdict(f),"pair":x,"residuals":checks,"property_status":{k:"UNDEFINED_OR_UNSUPPORTED" if v[k] is None else "VALID" for k in ("Q","cp","cv")}}
 
 def state(fluid, **pair):
     return evaluate_state(StateRequest(fluid,tuple(pair.items())))
