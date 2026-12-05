@@ -7,3 +7,7 @@
 - Scoped runs 47523391418 and 47523518820: new topology test rejected Brayton closure because identical thermodynamic values had distinct input-pair provenance. Preserve exact identity metadata and compare the physical state variables with explicit strict numeric tolerance instead. No original scientific test changed.
 
 - Scoped run 47523698251: 94 numerical/contract/offline tests passed, one actual API run failed. A signaled process sentinel was treated as a completed process before reaping; the worker was wrongly reported as timed out. Join signaled child under the manager lock before checking exit code. Retest original API test unchanged.
+
+## Consolidated closure repairs
+- Scoped run 47544361006: 156 pass, two failures from temporarily inconsistent media keyword across storage/exchange batch. Reconciled in cc634b0; existing tests preserved.
+- Scoped run 47544494855: numeric tests passed; portrait export reached actual PNG output, media filename validation failed because a raw regex had two backslashes before the extension. Corrected literal regex, retained test.

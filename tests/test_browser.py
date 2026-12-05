@@ -88,7 +88,7 @@ def test_real_browser(tmp_path):
                     assert result["qualified"],(name,result["status"],result["diagnostics"])
                 page.set_viewport_size({"width":600,"height":850})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth+1")
-                page.locator("#invalid-template").select_option("unstable-explicit-slab",force=True) if page.locator("#invalid-template").is_visible() else page.locator("summary").first.click()
+                if not page.locator("#invalid-template").is_visible():page.locator("summary").first.click()
                 page.locator("#invalid-template").select_option("unstable-explicit-slab")
                 page.locator("#invalid-load").click();page.locator("#run").click()
                 expect(page.locator("#run")).to_be_enabled(timeout=60000)

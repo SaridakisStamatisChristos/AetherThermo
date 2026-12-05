@@ -138,7 +138,7 @@ def export_result(result,target,*,format="bundle",media=None):
         if media:
             if not isinstance(media,dict) or len(media)>8:raise DomainError("media inventory limit")
             for name,entry in media.items():
-                if not re.fullmatch(r"[a-zA-Z0-9_-]{1,48}\\.(svg|png|mp4)",name):raise DomainError("invalid media name")
+                if not re.fullmatch(r"[a-zA-Z0-9_-]{1,48}\.(svg|png|mp4)",name):raise DomainError("invalid media name")
                 source=Path(entry["path"]);record=entry["manifest"]
                 raw=source.read_bytes() if source.stat().st_size<=MAX_BYTES else None
                 if raw is None:raise DomainError("media budget","RESOURCE_LIMIT")

@@ -154,17 +154,21 @@ def run_experiment(experiment,*,policy=None,cancel=None):
     return dict(schema_version="1.0",run_id=uuid.uuid4().hex,input_sha256=digest(data),
         fingerprint=digest(fingerprint),model_id=experiment.kind,status=status,
         qualified=status in ("VALID","VALID_WITH_WARNINGS"),input=data,backend_versions=fingerprint["versions"],
-        numerics=fingerprint["policy"],environment={"python":sys.version.split()[0],"platform":platform.platform(),"machine":platform.machine()},values=values,diagnostics=diagnostics,elapsed_s=time.perf_counter()-t)
+        numerics=fingerprint["policy"],scientific_assumptions=[{"model":experiment.kind,"basis":"canonical SI","note":"Bounded educational model; no equipment design certification"}],evidence_refs=list(data.get("sources",[])),environment={"python":sys.version.split()[0],"platform":platform.platform(),"machine":platform.machine()},values=values,diagnostics=diagnostics,elapsed_s=time.perf_counter()-t)
 
 def compare_runs(a,b,*,comparison_policy="strict"):
     if comparison_policy not in ("strict","model_difference"):raise DomainError("unknown comparison policy")
     if a["model_id"]!=b["model_id"]:raise DomainError("different experiment models")
     pa=a["input"]["parameters"];pb=b["input"]["parameters"]
-    if pa.get("fluid")!=pb.get("fluid") and comparison_policy!="model_difference":
+    fa=pa.get("fluid");fb=pb.get("fluid")
+    if a["model_id"]=="sweep" and pa.get("axis")!=pb.get("axis"):raise DomainError("different sweep axes cannot be overlaid")
+    if fa!=fb and comparison_policy!="model_difference":
         raise DomainError("different fluid identities")
     changed={k:{"a":pa.get(k),"b":pb.get(k)} for k in sorted(set(pa)|set(pb)) if pa.get(k)!=pb.get(k)}
     metrics={}
     for k,v in (a.get("values") or {}).items():
         w=(b.get("values") or {}).get(k)
-        if type(v) in (float,int) and type(w) in (float,int):metrics[k]={"a":v,"b":w,"difference":w-v}
+        if type(v) in (float,int) and type(w) in (float,int):
+            incompatible=fa!=fb and k in ("h","u","s")
+            metrics[k]={"a":v,"b":w,"difference":None if incompatible else w-v,**({"reason":"incompatible reference conventions"} if incompatible else {})}
     return dict(changed_inputs=changed,metrics=metrics,statuses=[a["status"],b["status"]],comparison_policy=comparison_policy,warnings=["Reference conventions may differ; absolute energy and entropy differences are not directly comparable"] if comparison_policy=="model_difference" and pa.get("fluid")!=pb.get("fluid") else [])

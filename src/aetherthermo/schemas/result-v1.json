@@ -30,6 +30,8 @@
       "type": "boolean"
     },
     "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "AetherThermo experiment 1.0",
       "type": "object",
       "properties": {
         "kind": {
@@ -352,6 +354,16 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "chunk_size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10001
+                  },
+                  "timeout_s": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 600
                   }
                 },
                 "required": [
@@ -727,6 +739,12 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "pump_model": {
+                    "enum": [
+                      "exact",
+                      "incompressible"
+                    ]
                   }
                 },
                 "required": [
@@ -819,6 +837,31 @@
                       },
                       {
                         "type": "null"
+                      }
+                    ]
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
                       }
                     ]
                   }
@@ -917,6 +960,38 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "mass_flow": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0
                   }
                 },
                 "required": [],
@@ -955,6 +1030,38 @@
                   },
                   "eta_t": {
                     "type": "number"
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "mass_flow": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0
                   }
                 },
                 "required": [],
@@ -987,6 +1094,38 @@
                   },
                   "eta_c": {
                     "type": "number"
+                  },
+                  "reservoirs": {
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "hot_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "cold_K": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          }
+                        },
+                        "required": [
+                          "hot_K",
+                          "cold_K"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "mass_flow": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "exclusiveMinimum": 0
                   }
                 },
                 "required": [],
@@ -1476,10 +1615,48 @@
       ]
     },
     "backend_versions": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
     },
     "numerics": {
-      "type": "object"
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "mode": {
+              "const": "model_defaults"
+            }
+          },
+          "required": [
+            "mode"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "rtol": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.0001
+            },
+            "atol": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.01
+            }
+          },
+          "required": [
+            "rtol",
+            "atol"
+          ],
+          "additionalProperties": false
+        }
+      ]
     },
     "values": {
       "type": [
@@ -1488,7 +1665,29 @@
       ]
     },
     "diagnostics": {
-      "type": "array"
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          },
+          "context": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
     },
     "elapsed_s": {
       "type": "number",
@@ -1537,5 +1736,32 @@
     "diagnostics",
     "elapsed_s"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "qualified": {
+            "const": true
+          }
+        },
+        "required": [
+          "qualified"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "VALID",
+              "VALID_WITH_WARNINGS"
+            ]
+          },
+          "values": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ]
 }

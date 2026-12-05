@@ -121,3 +121,21 @@ def test_D4_equal_inlet_near_equal_capacity():
     assert a["effectiveness"]==pytest.approx(b["effectiveness"],rel=1e-9)
     c=exchanger(100,100,200,300,300)
     assert c["effectiveness"] is None and c["heat_rate"]==0
+
+def test_model_comparison_reference_and_schema():
+    from aetherthermo.sdk import run_experiment,compare_runs,Experiment
+    from aetherthermo.schema import validate
+    a=run_experiment(template("water-if97"))
+    exp=template("water-if97").to_dict();exp["parameters"]["fluid"]["backend"]="HEOS"
+    b=run_experiment(Experiment.from_dict(exp))
+    with pytest.raises(DomainError):compare_runs(a,b)
+    comp=compare_runs(a,b,comparison_policy="model_difference")
+    assert comp["metrics"]["h"]["difference"] is None and comp["warnings"]
+    validate("result",b)
+def test_invalid_example_gallery():
+    from aetherthermo.examples import INVALID_TEMPLATES
+    from aetherthermo.sdk import run_experiment,Experiment
+    for name,value in INVALID_TEMPLATES.items():
+        try:r=run_experiment(Experiment.from_dict(value))
+        except DomainError:continue
+        assert not r["qualified"],name
